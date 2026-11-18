@@ -1,103 +1,3 @@
-<?php
-// menu-management.php — halaman + logic CRUD menu
-session_start();
-require '<config/koneksi.php';
-
-// ---------- CSRF token ----------
-if (empty($_SESSION['csrf'])) {
-    $_SESSION['csrf'] = bin2hex(random_bytes(32));
-}
-
-function flash(string $type, string $msg): void
-{
-    $_SESSION['flash'] = ['type' => $type, 'msg' => $msg];
-}
-
-function e($v): string
-{
-    return htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
-}
-
-// ---------- Proses form (tambah / ubah / hapus) ----------
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (!hash_equals($_SESSION['csrf'], $_POST['csrf'] ?? '')) {
-        flash('danger', 'Token tidak valid, silakan coba lagi.');
-        header('Location: menu-management.php');
-        exit;
-    }
-
-    $action = $_POST['action'] ?? '';
-
-    try {
-        if ($action === 'tambah' || $action === 'ubah') {
-            $id          = (int) ($_POST['id'] ?? 0);
-            $name        = trim($_POST['name'] ?? '');
-            $category_id = (int) ($_POST['category_id'] ?? 0);
-            $price       = filter_var($_POST['price'] ?? '', FILTER_VALIDATE_INT);
-            $available   = isset($_POST['is_available']) ? 1 : 0;
-            $bestSeller  = isset($_POST['is_best_seller']) ? 1 : 0;
-
-            // Validasi
-            $errors = [];
-            if ($name === '' || mb_strlen($name) > 100) {
-                $errors[] = 'Nama menu wajib diisi (maksimal 100 karakter).';
-            }
-            $cek = $pdo->prepare('SELECT COUNT(*) FROM categories WHERE id = ?');
-            $cek->execute([$category_id]);
-            if (!$cek->fetchColumn()) {
-                $errors[] = 'Kategori tidak valid.';
-            }
-            if ($price === false || $price < 0) {
-                $errors[] = 'Harga harus berupa angka 0 atau lebih.';
-            }
-
-            if ($errors) {
-                flash('danger', implode(' ', $errors));
-            } elseif ($action === 'tambah') {
-                $stmt = $pdo->prepare(
-                    'INSERT INTO menus (name, category_id, price, is_available, is_best_seller)
-                     VALUES (?, ?, ?, ?, ?)'
-                );
-                $stmt->execute([$name, $category_id, $price, $available, $bestSeller]);
-                flash('success', 'Menu berhasil ditambahkan.');
-            } else {
-                $stmt = $pdo->prepare(
-                    'UPDATE menus
-                     SET name = ?, category_id = ?, price = ?, is_available = ?, is_best_seller = ?
-                     WHERE id = ?'
-                );
-                $stmt->execute([$name, $category_id, $price, $available, $bestSeller, $id]);
-                flash('success', 'Menu berhasil diperbarui.');
-            }
-        } elseif ($action === 'hapus') {
-            $id   = (int) ($_POST['id'] ?? 0);
-            $stmt = $pdo->prepare('DELETE FROM menus WHERE id = ?');
-            $stmt->execute([$id]);
-            flash('success', 'Menu berhasil dihapus.');
-        }
-    } catch (PDOException $ex) {
-        flash('danger', 'Terjadi kesalahan pada database.');
-    }
-
-    // Post/Redirect/Get agar tidak submit ulang saat refresh
-    header('Location: menu-management.php');
-    exit;
-}
-
-// ---------- Ambil data ----------
-$categories = $pdo->query('SELECT id, name FROM categories ORDER BY id')->fetchAll();
-
-$menus = $pdo->query(
-    'SELECT m.id, m.name, m.category_id, c.name AS category, m.price,
-            m.is_available, m.is_best_seller
-     FROM menus m
-     JOIN categories c ON c.id = m.category_id
-     ORDER BY m.id'
-)->fetchAll();
-
-$flash = $_SESSION['flash'] ?? null;
-unset($_SESSION['flash']);
-?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -116,85 +16,72 @@ unset($_SESSION['flash']);
 </head>
 <body>
     <div class="d-flex min-vh-100">
-        <?php include 'sidebar.php'; ?>
+        <?php include 'sidebar.php'; 
+        include 'config/eksekusi.php';
+        $menu = getmenu();
+        ?>
         <main class="flex-grow-1">
             <header class="page-header d-flex align-items-center px-4" style="background-color: var(--font-color); color: #fff; height: 80px;">
                 <h3 class="page-title m-2 fs-1 fw-bold">Menu Management</h3>
             </header>
 
-            <?php if ($flash): ?>
-                <div class="alert alert-<?= e($flash['type']) ?> alert-dismissible fade show mx-3 mt-3 mb-0" role="alert">
-                    <?= e($flash['msg']) ?>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-            <?php endif; ?>
-
             <div class="d-flex justify-content-between align-items-center p-3">
                 <h4 style="font-weight: bold;">Daftar Menu</h4>
-                <button type="button" class="btn btn-primary btn-tambah-menu" id="btnTambah"
-                        data-bs-toggle="modal" data-bs-target="#myModal"
-                        style="background-color: var(--button-color); border: none;">
+                <button type="button" class="btn btn-primary btn-tambah-menu" data-bs-toggle="modal" data-bs-target="#myModal" style="background-color: var(--button-color); border: none;">
                     + Tambah Menu
                 </button>
             </div>
 
-            <!-- Modal Tambah / Ubah -->
             <div class="modal fade" id="myModal" tabindex="-1" aria-labelledby="myModalLabel" aria-hidden="true">
                 <div class="modal-dialog color-bg">
                     <div class="modal-content fw-semibold">
-                        <form method="post" action="menu-management.php" id="menuForm">
-                            <input type="hidden" name="csrf" value="<?= e($_SESSION['csrf']) ?>">
-                            <input type="hidden" name="action" id="formAction" value="tambah">
-                            <input type="hidden" name="id" id="menuId" value="">
-
-                            <div class="modal-header color-bg">
-                                <h5 class="modal-title fw-bold" id="myModalLabel">Tambah Menu</h5>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                            </div>
-                            <div class="modal-body">
+                        <div class="modal-header color-bg">
+                            <h5 class="modal-title fw-bold" id="myModalLabel">Tambah Menu</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <form action="config/eksekusi.php" method="POST">
                                 <div class="mb-3">
                                     <label for="menuName" class="form-label">Nama Menu</label>
-                                    <input type="text" class="form-control" id="menuName" name="name"
-                                           maxlength="100" placeholder="Masukkan nama menu" required>
+                                    <input type="text" class="form-control" id="menuName" name="menu" placeholder="Masukkan nama menu">
                                 </div>
                                 <div class="mb-3">
                                     <label for="category" class="form-label">Kategori</label>
-                                    <select class="form-select" id="category" name="category_id" required>
-                                        <option value="" selected disabled>Pilih kategori</option>
-                                        <?php foreach ($categories as $c): ?>
-                                            <option value="<?= (int) $c['id'] ?>"><?= e($c['name']) ?></option>
-                                        <?php endforeach; ?>
+                                    <select class="form-select" id="category" name="kategori">
+                                        <option selected>Pilih kategori</option>
+                                        <option value="1">Coffee</option>
+                                        <option value="2">Non-Coffee</option>
+                                        <option value="3">Food</option>
                                     </select>
                                 </div>
                                 <div class="mb-3">
                                     <label for="price" class="form-label">Harga</label>
-                                    <input type="number" class="form-control" id="price" name="price"
-                                           min="0" step="500" placeholder="Masukkan harga menu" required>
+                                    <input type="number" class="form-control" id="price" name="harga" placeholder="Masukkan harga menu">
                                 </div>
                                 <div class="mb-3 form-check">
-                                    <input type="checkbox" class="form-check-input" id="availableCheck" name="is_available" value="1" checked>
+                                    <input type="checkbox" class="form-check-input" id="availableCheck" name="tersedia">
                                     <label class="form-check-label" for="availableCheck">Tersedia</label>
                                 </div>
                                 <div class="mb-3 form-check">
-                                    <input type="checkbox" class="form-check-input" id="bestSellerCheck" name="is_best_seller" value="1">
+                                    <input type="checkbox" class="form-check-input" id="bestSellerCheck" name="bestseller">
                                     <label class="form-check-label" for="bestSellerCheck">Best Seller</label>
                                 </div>
-                            </div>
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                                <button type="submit" class="btn btn-primary">Simpan</button>
-                            </div>
-                        </form>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                                    <button type="submit" class="btn btn-primary" name="simpanmenu">Simpan</button>
+                                </div>
+                            </form>
+                        </div>
+                        
                     </div>
                 </div>
             </div>
 
-            <!-- Tabel Menu -->
             <div class="table-responsive p-3">
                 <table class="table table-borderless table-hover align-middle text-center">
                     <thead class="table-secondary">
                         <tr>
-                            <th>No.</th>
+                            <!-- <th>No.</th> -->
                             <th>Nama Menu</th>
                             <th>Kategori</th>
                             <th>Harga</th>
@@ -204,106 +91,100 @@ unset($_SESSION['flash']);
                         </tr>
                     </thead>
                     <tbody>
-                        <?php if (!$menus): ?>
+                        <?php foreach ($menu as $m): ?>
                             <tr>
-                                <td colspan="7" class="text-muted py-4">Belum ada menu.</td>
-                            </tr>
-                        <?php endif; ?>
-
-                        <?php foreach ($menus as $i => $m): ?>
-                            <tr>
-                                <td><?= $i + 1 ?>.</td>
-                                <td><?= e($m['name']) ?></td>
-                                <td><?= e($m['category']) ?></td>
-                                <td><?= number_format((int) $m['price'], 0, ',', '.') ?> Rp</td>
+                                <td><?= htmlspecialchars($m['nama']) ?></td>
+                                <td><?= htmlspecialchars($m['kategori']) ?></td>
+                                <td>Rp <?= number_format($m['harga'], 0, ',', '.') ?></td>
                                 <td>
-                                    <?php if ($m['is_available']): ?>
-                                        <span class="badge bg-success">Tersedia</span>
-                                    <?php else: ?>
-                                        <span class="badge bg-secondary">Habis</span>
-                                    <?php endif; ?>
+                                    <!-- Mengecek nilai boolean true/1 atau false/0 -->
+                                    <span class="badge <?= ($m['tersedia']) ? 'bg-success' : 'bg-secondary' ?>">
+                                        <?= ($m['tersedia']) ? 'Tersedia' : 'Habis' ?>
+                                    </span>
                                 </td>
                                 <td>
-                                    <?php if ($m['is_best_seller']): ?>
-                                        <span class="badge bg-warning text-dark">Ya</span>
-                                    <?php else: ?>
-                                        <span class="badge bg-light text-dark border">Tidak</span>
-                                    <?php endif; ?>
+                                    <span class="badge <?= ($m['best_seller']) ? 'bg-warning text-dark' : 'bg-light text-dark' ?>">
+                                        <?= ($m['best_seller']) ? 'Ya' : 'Tidak' ?>
+                                    </span>
                                 </td>
                                 <td>
-                                    <button type="button" class="btn btn-sm btn-outline-primary btn-edit"
-                                            data-bs-toggle="modal" data-bs-target="#myModal"
-                                            data-id="<?= (int) $m['id'] ?>"
-                                            data-name="<?= e($m['name']) ?>"
-                                            data-category="<?= (int) $m['category_id'] ?>"
-                                            data-price="<?= (int) $m['price'] ?>"
-                                            data-available="<?= (int) $m['is_available'] ?>"
-                                            data-bestseller="<?= (int) $m['is_best_seller'] ?>">
+                                    <button class="btn btn-sm btn-outline-primary">
                                         <i class="bi bi-pencil"></i>
                                     </button>
-
-                                    <form method="post" action="menu-management.php" class="d-inline form-hapus"
-                                          data-name="<?= e($m['name']) ?>">
-                                        <input type="hidden" name="csrf" value="<?= e($_SESSION['csrf']) ?>">
-                                        <input type="hidden" name="action" value="hapus">
-                                        <input type="hidden" name="id" value="<?= (int) $m['id'] ?>">
-                                        <button type="submit" class="btn btn-sm btn-outline-danger">
-                                            <i class="bi bi-trash"></i>
-                                        </button>
-                                    </form>
+                                    <button class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
+                        <!-- <tr>
+                            <td>1.</td>
+                            <td>Americano</td>
+                            <td>Coffee</td>
+                            <td>15.000 Rp</td>
+                            <td><span class="badge bg-success">Tersedia</span></td>
+                            <td><span class="badge bg-warning text-dark">Ya</span></td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>2.</td>
+                            <td>Matcha</td>
+                            <td>Non-Coffee</td>
+                            <td>20.000 Rp</td>
+                            <td><span class="badge bg-success">Tersedia</span></td>
+                            <td><span class="badge bg-warning text-dark">Ya</span></td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>3.</td>
+                            <td>Americano</td>
+                            <td>Coffee</td>
+                            <td>15.000 Rp</td>
+                            <td><span class="badge bg-success">Tersedia</span></td>
+                            <td><span class="badge bg-warning text-dark">Ya</span></td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>4.</td>
+                            <td>Americano</td>
+                            <td>Coffee</td>
+                            <td>15.000 Rp</td>
+                            <td><span class="badge bg-success">Tersedia</span></td>
+                            <td><span class="badge bg-warning text-dark">Ya</span></td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        </tr> -->
                     </tbody>
                 </table>
             </div>
         </main>
     </div>
-
-    <script>
-        const form        = document.getElementById('menuForm');
-        const title       = document.getElementById('myModalLabel');
-        const formAction  = document.getElementById('formAction');
-        const menuId      = document.getElementById('menuId');
-        const nameInput   = document.getElementById('menuName');
-        const categorySel = document.getElementById('category');
-        const priceInput  = document.getElementById('price');
-        const availChk    = document.getElementById('availableCheck');
-        const bestChk     = document.getElementById('bestSellerCheck');
-
-        // Mode tambah: kosongkan form
-        document.getElementById('btnTambah').addEventListener('click', () => {
-            form.reset();
-            title.textContent = 'Tambah Menu';
-            formAction.value  = 'tambah';
-            menuId.value      = '';
-            categorySel.value = '';
-            availChk.checked  = true;
-        });
-
-        // Mode ubah: isi form dari data baris
-        document.querySelectorAll('.btn-edit').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const d = btn.dataset;
-                title.textContent = 'Ubah Menu';
-                formAction.value  = 'ubah';
-                menuId.value      = d.id;
-                nameInput.value   = d.name;
-                categorySel.value = d.category;
-                priceInput.value  = d.price;
-                availChk.checked  = d.available === '1';
-                bestChk.checked   = d.bestseller === '1';
-            });
-        });
-
-        // Konfirmasi sebelum hapus
-        document.querySelectorAll('.form-hapus').forEach(f => {
-            f.addEventListener('submit', ev => {
-                if (!confirm('Hapus menu "' + f.dataset.name + '"?')) {
-                    ev.preventDefault();
-                }
-            });
-        });
-    </script>
 </body>
 </html>
