@@ -1,0 +1,33 @@
+:root {
+    --primary-color: #e9e0cb;
+    --form-color: #f4eee3;
+    --button-color: maroon;
+    --font-color: #221812;
+}
+
+.color-bg {
+    background-color: var(--primary-color);
+}
+
+.color-box {
+    background-color: var(--form-color);
+}
+
+.color-font {
+    color: var(--primary-color);
+}
+
+.form-button {
+    background-color: var(--button-color);
+    color: var(--primary-color);
+    border: 1px solid var(--button-color);
+    transition: background-color 0.3s ease, border 0.3s ease, transform 0.3s ease;
+}
+
+.form-button:hover {
+    background-color: rgb(168, 14, 14) !important;
+    border-color: rgb(168, 14, 14) !important;
+    transform: translateY(-2px);
+}
+
+/* naya */

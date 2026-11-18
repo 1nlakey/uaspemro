@@ -1,0 +1,168 @@
+:root {
+    --primary-color: #e9e0cb;
+    --form-color: #f4eee3;
+    --button-color: maroon;
+    --font-color: #221812;
+    --input-color: #fff;
+}
+body {
+    font-family: "Cormorant Garamond", serif;
+    background-color: var(--form-color);
+}
+.color-bg {
+    background-color: var(--primary-color);
+}
+.color-box {
+    background-color: var(--form-color);
+}
+.color-font {
+    color: var(--font-color);
+}
+.color-button {
+    color: var(--button-color);
+}
+.color-input {
+    background-color: var(--input-color)
+}
+
+.sidebar .nav-link {
+    --bs-nav-link-color: var(--button-color);
+    --bs-nav-link-hover-color: var(--button-color);
+    --bs-nav-link-active-color: var(--button-color);
+}
+
+.sidebar-slot {
+    width: 250px;
+    flex-shrink: 0;
+}
+
+.order-title {
+    color: var(--font-color);
+    font-family: 'Cormorant Garamond', serif;
+}
+
+.order-count {
+    background-color: var(--form-color);
+    color: var(--form-color);
+    font-family: 'Cormorant Garamond', serif;
+}
+
+.order-card {
+    background-color: var(--form-color);
+    color: var(--font-color);
+    border-left: 5px solid var(--font-color);
+}
+
+.order-header {
+    background-color: var(--form-color);
+    color: var(--font-color);
+}
+
+.order-status,
+.order-tag {
+    background-color: var(--primary-color);
+    color: var(--font-color);
+}
+
+.order-paid {
+    color: var(--primary-color);
+}
+
+.order-items {
+    border: 1px solid var(--bs-border-color-translucent);
+    color: var(--font-color);
+}
+
+.order-note {
+    color: var(--button-color);
+}
+
+.list-user {
+    line-height: 30px;
+    border-bottom: 1px solid black;
+}
+
+.list-user:hover {
+    cursor: pointer;
+    background-color: var(--primary-color);
+}
+
+.btn-coffee {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: var(--button-color);
+    --bs-btn-border-color: var(--button-color);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: rgb(173, 13, 13);
+    --bs-btn-hover-border-color: rgb(173, 13, 13);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: rgb(140, 10, 10);
+    --bs-btn-active-border-color: rgb(140, 10, 10);
+}
+
+.btn-coffee-outline {
+    --bs-btn-color: var(--button-color);
+    --bs-btn-bg: transparent;
+    --bs-btn-border-color: var(--button-color);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--button-color);
+    --bs-btn-hover-border-color: var(--button-color);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: rgb(140, 10, 10);
+    --bs-btn-active-border-color: rgb(140, 10, 10);
+}
+
+.add-to-cart {
+    background-color: maroon;
+    color: #fff;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 20px;
+    width: 100%;
+}
+
+.add-to-cart:hover {
+    background-color: #cf0e2f;
+}
+
+.cart-item-additionals {
+    list-style: none;
+    padding-left: 0;
+    margin: 4px 0 12px 0;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #8c98a4;
+    text-transform: uppercase;
+}
+
+.cart-item-additionals li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 2px;
+}
+
+.cart-item-additionals .bullet {
+    font-size: 0.45rem;
+    color: #8c98a4;
+}
+
+.table-responsive table {
+    border: 1px solid var(--font-color);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.table thead th {
+    background-color: var(--form-color);
+    color: var(--font-color);
+    font-weight: 700;
+}
+
+.table tbody td {
+    font-weight: 700;
+}
+
+.btn-tambah-menu:hover {
+    background-color: rgb(172, 2, 2) !important;
+}
