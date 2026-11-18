@@ -30,9 +30,9 @@
             </div>
 
             <div class="modal fade" id="myModal" tabindex="-1" aria-labelledby="myModalLabel" aria-hidden="true">
-                <div class="modal-dialog">
+                <div class="modal-dialog color-bg">
                     <div class="modal-content fw-semibold">
-                        <div class="modal-header">
+                        <div class="modal-header color-bg">
                             <h5 class="modal-title fw-bold" id="myModalLabel">Tambah Menu</h5>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
