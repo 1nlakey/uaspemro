@@ -28,9 +28,9 @@
                         <div class="card-body">
                             <img src="assets/1.png" alt="Foto 1" class="w-100 object-fit-cover rounded" style="height: 150px;">
                             <div class="mb-2 mt-2">
-                                <p class="card-text m-auto fw-bold fs-5">Coffee</p>
+                                <p class="card-text m-auto fw-bold fs-5"><span class="badge rounded-pill bg-secondary">Coffee</span></p>
                                 <p class="card-text m-auto fw-bold fs-4">Americano</p>
-                                <p class="card-text m-auto fw-bold fs-4">Rp.15.000</p>
+                                <p class="card-text m-auto fw-bold fs-5">Rp.15.000</p>
                             </div>
                             <button class="add-to-cart">Add to Cart</button>
                         </div>
