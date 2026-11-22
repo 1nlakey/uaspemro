@@ -16,7 +16,7 @@
     <div class="d-flex min-vh-100">
         <?php 
             include 'sidebar.php';
-            include 'query.php';
+            include 'config/eksekusi.php';
             $users = getusers();
          ?>
         <main class="flex-grow-1 d-flex flex-column">
