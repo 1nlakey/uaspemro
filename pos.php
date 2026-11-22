@@ -35,11 +35,32 @@
             case 'kosongkan':
                 $_SESSION['cart'] = [];
                 break;
+            case 'bayar':
+                $nama = trim($_POST['nama_customer'] ?? '');
+                $meja = (int)($_POST['no_meja'] ?? 0);
+
+                if ($nama === '' || mb_strlen($nama) > 50 || $meja < 1) {
+                    $_SESSION['flash'] = ['danger', 'Nama customer dan nomor meja wajib diisi dengan benar.'];
+                } elseif(empty($_SESSION['cart'])) {
+                    $_SESSION['flash'] = ['danger', 'Keranjang masih kosong.'];
+                } else {
+                    $idOrder = createorder($nama, $meja, $_SESSION['cart']);
+                    if($idOrder) {
+                        $_SESSION['cart'] = [];
+                        $_SESSION['flash'] = ['success', 'Pembayaran berhasil (demo). Pesanan No ' . str_pad($idOrder, 3, '0', STR_PAD_LEFT). ' atas nama ' . $nama . ' masuk ke Incominc Orders.'];
+                    } else {
+                        $_SESSION['flash'] = ['danger', 'Gagal membuat pesanan. Silahkan coba lagi.'];
+                    }
+                }
+                break;
         }
 
         header("Location: pos.php");
         exit;
     }
+
+    $flash = $_SESSION['flash'] ?? null;
+    unset($_SESSION['flash']);
 
     $items = [];
     $total = 0;
@@ -80,6 +101,11 @@
             <header class="page-header d-flex align-items-center px-4 flex-shrink-0" style="height: 80px; background-color: var(--font-color); color: #fff;">
                 <h1 class="page-title m-2 fs-1 fw-bold">Kasir (POS)</h1>
             </header>
+            <?php if($flash): ?>
+                <div class="alert alert-<?= htmlspecialchars($flash[0]) ?> m-3 mb-3 flex-shrink-0 fw-semibold" role="alert">
+                    <?= htmlspecialchars($flash[1]) ?>
+                </div>
+            <?php endif; ?>
 
             <div class="d-flex flex-grow-1 overflow-hidden">
                 <!-- area card -->
@@ -161,12 +187,51 @@
                                 <span class="text-muted">Total Pembayaran</span>
                                 <span class="fw-bold text-dark fs-5">Rp <?= number_format($total, 0, ',', '.') ?></span>
                             </div>
-                            <button class="add-to-cart w-100 py-2 fw-bold text-uppercase" <?= empty($items) ? 'disabled' : '' ?>>Proses Pembayaran</button>
+                             <button type="button" class="add-to-cart w-100 py-2 fw-bold text-uppercase" data-bs-toggle="modal" data-bs-target="#modalBayar"<?= empty($items) ? 'disabled' : '' ?>>
+                                Proses Pembayaran
+                            </button>
                         </div>
                 </div>
 
             </div>
         </main>
+    </div>
+    <div class="modal fade" id="modalBayar" tabindex="-1" aria-labelledby="modalBayarLabel" aria-hidden="true">
+        <div class="modal-dialog color-bg">
+            <div class="modal-content fw-semibold">
+                <div class="modal-header color-bg">
+                    <h5 class="modal-title fw-bold" id="modalBayarLabel">Proses Pembayaran</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form method="POST">
+                        <input type="hidden" name="aksi" value="bayar">
+
+                        <div class="mb-3">
+                            <label for="namaCustomer" class="form-label">Nama Customer</label>
+                            <input type="text" class="form-control" id="namaCustomer" name="nama_customer"
+                                   placeholder="Masukkan nama customer" maxlength="50" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="noMeja" class="form-label">No. Meja</label>
+                            <input type="number" class="form-control" id="noMeja" name="no_meja"
+                                   placeholder="Masukkan nomor meja" min="1" required>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span>Total Pembayaran</span>
+                            <span class="fw-bold fs-5">Rp <?= number_format($total, 0, ',', '.') ?></span>
+                        </div>
+                        <small class="text-muted d-block">Mode demo: pembayaran otomatis dianggap lunas.</small>
+
+                        <div class="modal-footer mt-3">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                            <button type="submit" class="btn btn-coffee">Bayar Sekarang</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
     </div>
 </body>
 </html>
