@@ -1,48 +1,81 @@
 <?php
-if (isset($_POST['simpanmenu'])) {
-    $n = $_POST['menu'];
-    $k = $_POST['kategori'];
-    $h = $_POST['harga'];
-    
-    // Konversi checkbox ke boolean (1 atau 0)
-    $a = isset($_POST['tersedia']) ? true : false;
-    $best = isset($_POST['bestseller']) ? true : false;
+    if (isset($_POST['simpanmenu'])) {
+        $n = $_POST['menu'];
+        $k = $_POST['kategori'];
+        $h = $_POST['harga'];
+        
+        // Konversi checkbox ke boolean (1 atau 0)
+        $a = isset($_POST['tersedia']) ? true : false;
+        $best = isset($_POST['bestseller']) ? true : false;
 
-    simpanm($n, $k, $h, $a, $best);
-}
+        simpanm($n, $k, $h, $a, $best);
+    }
 
-function simpanm($nmenu, $nktg, $hrg, $trsd, $bs) {
-    include 'database.php';
+    function simpanm($nmenu, $nktg, $hrg, $trsd, $bs) {
+        include 'database.php';
 
-    $stmt = $conn->prepare("INSERT INTO menu (nama, kategori, harga, tersedia, best_seller) VALUES (?, ?, ?, ?, ?)");
-    // Gunakan 'i' untuk integer (0 atau 1) pada kolom boolean
-    $stmt->bind_param("ssiii", $nmenu, $nktg, $hrg, $trsd, $bs);
+        $stmt = $conn->prepare("INSERT INTO menu (nama, kategori, harga, tersedia, best_seller) VALUES (?, ?, ?, ?, ?)");
+        // Gunakan 'i' untuk integer (0 atau 1) pada kolom boolean
+        $stmt->bind_param("ssiii", $nmenu, $nktg, $hrg, $trsd, $bs);
 
-    if ($stmt->execute()) {
-        header("Location: ../menu-management.php");
-        exit;
-    } else {
-        echo "Error: " . $stmt->error;
+        if ($stmt->execute()) {
+            header("Location: ../menu-management.php");
+            exit;
+        } else {
+            echo "Error: " . $stmt->error;
+        }
+        
+        $stmt->close();
+        $conn->close();
+    }
+
+    function getmenu() {
+        include "database.php";
+        
+        $query = "SELECT * FROM menu ORDER BY id_menu ASC";
+        $result = $conn->query($query);
+
+        $nmenu = [];
+        if ($result) {
+            while ($row = $result->fetch_assoc()) {
+                $nmenu[] = $row;
+            }
+        }
+        
+        $conn->close();
+        return $nmenu;
     }
     
-    $stmt->close();
-    $conn->close();
-}
+    if(isset($_POST['login'])) {
+        $usn = $_POST['username'];
+        $pass = $_POST['password'];
+        $userrole = $_POST['role'];
 
-function getmenu() {
-    include "database.php";
-    
-    $query = "SELECT * FROM menu ORDER BY id_menu ASC";
-    $result = $conn->query($query);
+        addusers($usn, $pass, $userrole);
+    }
 
-    $nmenu = [];
-    if ($result) {
-        while ($row = $result->fetch_assoc()) {
-            $nmenu[] = $row;
+    function addusers($uname, $pswd, $roles) {
+        include "database.php";
+        $query = "INSERT INTO users (username, password, role) VALUES ('$uname', '$pswd', '$roles')";
+
+        if($conn->query($query) === TRUE) {
+            header("Location: user-management.php");
+            exit;
+        } else {
+            echo "Error: " . $query . "<br>" , $conn->error;
         }
     }
-    
-    $conn->close();
-    return $nmenu;
-}
+    function getusers() {
+        include "database.php";
+        $query = "SELECT id, username, role FROM users ORDER BY id ASC";
+        $result = $conn->query($query);
+
+        $users = [];
+        if($result) {
+            while($row = $result->fetch_assoc()) {
+                $users[] = $row;
+            }
+        }
+        return $users;
+    }
 ?>
