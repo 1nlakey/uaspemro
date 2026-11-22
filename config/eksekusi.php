@@ -1,5 +1,5 @@
 <?php
-    if (isset($_POST['simpanmenu'])) {
+    if (isset($_POST['buatmenu'])) {
         $n = $_POST['menu'];
         $k = $_POST['kategori'];
         $h = $_POST['harga'];
@@ -7,12 +7,12 @@
         // Konversi checkbox ke boolean (1 atau 0)
         $a = isset($_POST['tersedia']) ? true : false;
         $best = isset($_POST['bestseller']) ? true : false;
-        $gambar = uploadGambar($_FILES['gambar'] ?? null);
+        $gambar = uploadgambar($_FILES['gambar'] ?? null);
 
-        simpanm($n, $k, $h, $a, $best, $gambar);
+        addmenu($n, $k, $h, $a, $best, $gambar);
     }
 
-    function uploadGambar($file) {
+    function uploadgambar($file) {
         if(!$file || $file['error'] === UPLOAD_ERR_NO_FILE) return null;
         if($file['error'] !== UPLOAD_ERR_OK) die("Upload gagal (error code " . $file['error'] . ")");
         if($file['size'] > 2 * 1024 * 1024) die("Ukuran gambar maksimal 2 MB");
@@ -29,7 +29,7 @@
 
         return $namaFile;
     }
-    function simpanm($nmenu, $nktg, $hrg, $trsd, $bs, $gambar) {
+    function addmenu($nmenu, $nktg, $hrg, $trsd, $bs, $gambar) {
         include 'database.php';
 
         $stmt = $conn->prepare("INSERT INTO menu (nama, kategori, harga, tersedia, best_seller, gambar) VALUES (?, ?, ?, ?, ?, ?)");
@@ -63,6 +63,88 @@
         $conn->close();
         return $nmenu;
     }
+
+    function createorder($nama, $meja, $cart) {
+        include 'database.php';
+
+        if(empty($cart)) return false;
+
+        $conn->begin_transaction();
+        try {
+            $id = array_map('intval', array_keys($cart));
+            $in = implode(',', $id);
+            $result = $conn->query("SELECT id_menu, nama, harga, tersedia FROM menu WHERE id_menu IN ($in)");
+
+            $menu = [];
+            while($r = $result->fetch_assoc()) {
+                $menu[(int)$r['id_menu']] = $r;
+            }
+
+            $total = 0;
+            $baris = [];
+            foreach($cart as $id => $qty) {
+                $id = (int)$id;
+                $qty = (int)$qty;
+                if($qty < 1 || !isset($menu[$id]) || !$menu[$id]['tersedia']) continue;
+
+                $harga = (int)$menu[$id]['harga'];
+                $total += $harga * $qty;
+                $baris[] = ['id' => $id, 'nama' => $menu[$id]['nama'], 'harga' => $harga, 'qty' => $qty];
+            }
+
+            if(empty($baris)) throw new Exception("Tidak ada item yang valid");
+
+            $stmt = $conn->prepare("INSERT INTO orders (nama_customer, no_meja, total, status_bayar, status_order) VALUES (?, ?, ?, 'Lunas', 'Diproses')");
+            $stmt->bind_param("sii", $nama, $meja, $total);
+            if(!$stmt->execute()) throw new Exception($stmt->error);
+            $idOrder = $conn->insert_id;
+            $stmt->close();
+
+            $stmtItem = $conn->prepare("INSERT INTO order_items (id_order, id_menu, nama_menu, harga, qty) VALUES (?, ?, ?, ?, ?)");
+            foreach($baris as $b) {
+                $stmtItem->bind_param("iisii", $idOrder, $b['id'], $b['nama'], $b['harga'], $b['qty']);
+                if(!$stmtItem->execute()) throw new Exception($stmtItem->error);
+            }
+            $stmtItem->close();
+            $conn->commit();
+            $conn->close();
+            return $idOrder;
+        } catch(Throwable $e) {
+            $conn->rollback();
+            $conn->close();
+            return false;
+        }
+    }
+
+    function getorders($status = 'Diproses') {
+        include 'datbaase.php';
+
+        $stmt = $conn->prepare("SELECT o.id_order, o.nama_customer, o.no_meja, o.total, o.status_bayar, o.created_at, i.nama_menu, i.qty FROM orders o JOIN order_items i ON i.id_order = o.id_order WHERE o.status_order = ? ORDER BY o.id_order ASC, i.id_item ASC");
+        $stmt->bind_param("s", $status);
+        $stmt->execute();
+        $result = $stmt->get_result();
+
+        $orders = [];
+        while($row = $result->fetch_assoc()) {
+            $id = $row['id_order'];
+            if(!isset($orders[$id])) {
+                $orders[$id] = [
+                    'id_order' => $id,
+                    'nama_customer' => $row['nama_customer'],
+                    'no_meja' => $row['no_meja'],
+                    'total' => $row['total'],
+                    'status_bayar' => $row['status_bayar'],
+                    'created_at' => $row['created_at'],
+                    'items' => [],
+                ];
+            }
+            $orders[$id]['items'][] = ['nama' => $row['nama_menu'], 'qty' => $row['qty']];
+        }
+
+        $stmt->close();
+        $conn->close();
+        return array_values($orders);
+    }
     
     if(isset($_POST['login'])) {
         $usn = $_POST['username'];
@@ -83,6 +165,7 @@
             echo "Error: " . $query . "<br>" , $conn->error;
         }
     }
+
     function getusers() {
         include "database.php";
         $query = "SELECT id, username, role FROM users ORDER BY id ASC";
