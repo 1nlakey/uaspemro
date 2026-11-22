@@ -1,3 +1,7 @@
+<?php
+    include 'config/eksekusi.php';
+    $menus = getmenu();
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -24,95 +28,30 @@
             <div class="d-flex flex-grow-1 overflow-hidden">
                 <!-- area card -->
                 <div class="d-flex flex-wrap gap-4 p-4 align-content-start align-items-start color-bg flex-grow-1 overflow-y-auto">
+                    <?php foreach($menus as $m): ?>
                     <div class="card p-2 color-box" style="width: 20%; border: 1px solid #221812;">
                         <div class="card-body">
-                            <img src="assets/1.png" alt="Foto 1" class="w-100 object-fit-cover rounded" style="height: 150px;">
+                            <img src="<?= $m['gambar'] ? 'uploads/menu/' . htmlspecialchars($m['gambar']) : 'assets/1.png' ?>" alt="<?= htmlspecialchars($m['nama']) ?>" class="w-100 object-fit-cover rounded" style="height: 150px;">
                             <div class="mb-2 mt-2">
-                                <p class="card-text m-auto fw-bold fs-5"><span class="badge rounded-pill bg-secondary">Coffee</span></p>
-                                <p class="card-text m-auto fw-bold fs-4">Americano</p>
-                                <p class="card-text m-auto fw-bold fs-5">Rp.15.000</p>
+                                <p class="card-text m-auto fw-bold fs-5">
+                                    <span class="badge rounded-pill bg-secondary"><?= htmlspecialchars($m['kategori']) ?></span>
+                                    <?php if($m['best_seller']): ?>
+                                        <span class="badge rounded-pill bg-warning text-dark">Best Seller</span>
+                                    <?php endif; ?>
+                                </p>
+                                <p class="card-text m-auto fw-bold fs-4"><?= htmlspecialchars($m['nama']) ?></p>
+                                <p class="card-text m-auto fw-bold fs-5">Rp.<?= number_format($m['harga'], 0, ',', '.') ?></p>
                             </div>
-                            <button class="add-to-cart">Add to Cart</button>
+                            <button class="add-to-cart btn-add" 
+                                data-id="<?= (int)$m['id_menu'] ?>"
+                                data-nama="<?= htmlspecialchars($m['nama'], ENT_QUOTES) ?>"
+                                data-harga="<?= (int)$m['harga'] ?>"
+                                <?= $m['tersedia'] ? '' : 'disabled' ?>>
+                                <?= $m['tersedia'] ? 'Add To Cart' : 'Habis'?>
+                            </button>
                         </div>
                     </div>
-                    <div class="card p-2 color-box" style="width: 20%; border: 1px solid #221812;">
-                        <div class="card-body">
-                            <img src="assets/1.png" alt="Foto 1" class="w-100 object-fit-cover rounded" style="height: 150px;">
-                            <div class="mb-2 mt-2">
-                                <p class="card-text m-auto fw-bold fs-5">Coffee</p>
-                                <p class="card-text m-auto fw-bold fs-4">Americano</p>
-                                <p class="card-text m-auto fw-bold fs-4">Rp.15.000</p>
-                            </div>
-                            <button class="add-to-cart">Add to Cart</button>
-                        </div>
-                    </div>
-                    <div class="card p-2 color-box" style="width: 20%; border: 1px solid #221812;">
-                        <div class="card-body">
-                            <img src="assets/1.png" alt="Foto 1" class="w-100 object-fit-cover rounded" style="height: 150px;">
-                            <div class="mb-2 mt-2">
-                                <p class="card-text m-auto fw-bold fs-5">Coffee</p>
-                                <p class="card-text m-auto fw-bold fs-4">Americano</p>
-                                <p class="card-text m-auto fw-bold fs-4">Rp.15.000</p>
-                            </div>
-                            <button class="add-to-cart">Add to Cart</button>
-                        </div>
-                    </div>
-                    <div class="card p-2 color-box" style="width: 20%; border: 1px solid #221812;">
-                        <div class="card-body">
-                            <img src="assets/1.png" alt="Foto 1" class="w-100 object-fit-cover rounded" style="height: 150px;">
-                            <div class="mb-2 mt-2">
-                                <p class="card-text m-auto fw-bold fs-5">Coffee</p>
-                                <p class="card-text m-auto fw-bold fs-4">Americano</p>
-                                <p class="card-text m-auto fw-bold fs-4">Rp.15.000</p>
-                            </div>
-                            <button class="add-to-cart">Add to Cart</button>
-                        </div>
-                    </div>
-                    <div class="card p-2 color-box" style="width: 20%; border: 1px solid #221812;">
-                        <div class="card-body">
-                            <img src="assets/1.png" alt="Foto 1" class="w-100 object-fit-cover rounded" style="height: 150px;">
-                            <div class="mb-2 mt-2">
-                                <p class="card-text m-auto fw-bold fs-5">Coffee</p>
-                                <p class="card-text m-auto fw-bold fs-4">Americano</p>
-                                <p class="card-text m-auto fw-bold fs-4">Rp.15.000</p>
-                            </div>
-                            <button class="add-to-cart">Add to Cart</button>
-                        </div>
-                    </div>
-                    <div class="card p-2 color-box" style="width: 20%; border: 1px solid #221812;">
-                        <div class="card-body">
-                            <img src="assets/1.png" alt="Foto 1" class="w-100 object-fit-cover rounded" style="height: 150px;">
-                            <div class="mb-2 mt-2">
-                                <p class="card-text m-auto fw-bold fs-5">Coffee</p>
-                                <p class="card-text m-auto fw-bold fs-4">Americano</p>
-                                <p class="card-text m-auto fw-bold fs-4">Rp.15.000</p>
-                            </div>
-                            <button class="add-to-cart">Add to Cart</button>
-                        </div>
-                    </div>
-                    <div class="card p-2 color-box" style="width: 20%; border: 1px solid #221812;">
-                        <div class="card-body">
-                            <img src="assets/1.png" alt="Foto 1" class="w-100 object-fit-cover rounded" style="height: 150px;">
-                            <div class="mb-2 mt-2">
-                                <p class="card-text m-auto fw-bold fs-5">Coffee</p>
-                                <p class="card-text m-auto fw-bold fs-4">Americano</p>
-                                <p class="card-text m-auto fw-bold fs-4">Rp.15.000</p>
-                            </div>
-                            <button class="add-to-cart">Add to Cart</button>
-                        </div>
-                    </div>
-                    <div class="card p-2 color-box" style="width: 20%; border: 1px solid #221812;">
-                        <div class="card-body">
-                            <img src="assets/1.png" alt="Foto 1" class="w-100 object-fit-cover rounded" style="height: 150px;">
-                            <div class="mb-2 mt-2">
-                                <p class="card-text m-auto fw-bold fs-5">Coffee</p>
-                                <p class="card-text m-auto fw-bold fs-4">Americano</p>
-                                <p class="card-text m-auto fw-bold fs-4">Rp.15.000</p>
-                            </div>
-                            <button class="add-to-cart">Add to Cart</button>
-                        </div>
-                    </div>
-
+                    <?php endforeach; ?>
                     <!-- tambah card lagi di sini -->
                 </div>
                 <!-- akhir area card -->
