@@ -40,7 +40,13 @@
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
                         <div class="modal-body">
-                            <form action="config/eksekusi.php" method="POST">
+                            <form action="config/eksekusi.php" method="POST" enctype="multipart/form-data">
+                                <div class="mb-3">
+                                    <label for="gambar" class="form-label">Gambar Menu</label>
+                                    <input type="file" class="form-control" id="gambar" name="gambar"
+                                        accept="image/png, image/jpeg, image/webp">
+                                    <div class="form-text">JPG, PNG, atau WEBP Maksimal 2 MB.</div>
+                                </div>
                                 <div class="mb-3">
                                     <label for="menuName" class="form-label">Nama Menu</label>
                                     <input type="text" class="form-control" id="menuName" name="menu" placeholder="Masukkan nama menu">
@@ -48,10 +54,10 @@
                                 <div class="mb-3">
                                     <label for="category" class="form-label">Kategori</label>
                                     <select class="form-select" id="category" name="kategori">
-                                        <option selected>Pilih kategori</option>
-                                        <option value="1">Coffee</option>
-                                        <option value="2">Non-Coffee</option>
-                                        <option value="3">Food</option>
+                                        <option value="" selected disabled>Pilih kategori</option>
+                                        <option value="Coffee">Coffee</option>
+                                        <option value="Non-Coffee">Non-Coffee</option>
+                                        <option value="Food">Food</option>
                                     </select>
                                 </div>
                                 <div class="mb-3">
