@@ -117,8 +117,8 @@ function getmenu() {
     }
 
     function getorders($status = 'Diproses') {
-        include 'datbaase.php';
-    
+        include 'database.php';
+
         $stmt = $conn->prepare("SELECT o.id_order, o.nama_customer, o.no_meja, o.total, o.status_bayar, o.created_at, i.nama_menu, i.qty FROM orders o JOIN order_items i ON i.id_order = o.id_order WHERE o.status_order = ? ORDER BY o.id_order ASC, i.id_item ASC");
         $stmt->bind_param("s", $status);
         $stmt->execute();
@@ -153,6 +153,27 @@ function getmenu() {
 
         addusers($usn, $pass, $userrole);
     }
+
+    function selesaikanorder($idOrder){
+        include "database.php";
+    
+        $stmt = $conn->prepare("UPDATE orders SET status_order = 'Selesai' WHERE id_order = ? AND status_order = 'Diproses'");
+        $stmt->bind_param("i", $idOrder);
+        $ok = $stmt->execute() && $stmt->affected_rows > 0;
+
+        $stmt->close();
+        $conn->close();
+        return $ok;
+    }
+    
+    if(isset($_POST['login'])) {
+        $usn = $_POST['username'];
+        $pass = $_POST['password'];
+        $userrole = $_POST['role'];
+
+        addusers($usn, $pass, $userrole);
+    }
+    
 
     function addusers($uname, $pswd, $roles) {
         include "database.php";
