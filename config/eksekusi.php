@@ -1,16 +1,16 @@
 <?php
     if (isset($_POST['buatmenu'])) {
-        $n = $_POST['menu'];
-        $k = $_POST['kategori'];
-        $h = $_POST['harga'];
-        
-        // Konversi checkbox ke boolean (1 atau 0)
-        $a = isset($_POST['tersedia']) ? true : false;
-        $best = isset($_POST['bestseller']) ? true : false;
+    $n = $_POST['menu'];
+    $k = $_POST['kategori'];
+    $h = $_POST['harga'];
+    
+    // Konversi checkbox ke boolean (1 atau 0)
+    $a = isset($_POST['tersedia']) ? true : false;
+    $best = isset($_POST['bestseller']) ? true : false;
         $gambar = uploadgambar($_FILES['gambar'] ?? null);
 
         addmenu($n, $k, $h, $a, $best, $gambar);
-    }
+}
 
     function uploadgambar($file) {
         if(!$file || $file['error'] === UPLOAD_ERR_NO_FILE) return null;
@@ -30,39 +30,39 @@
         return $namaFile;
     }
     function addmenu($nmenu, $nktg, $hrg, $trsd, $bs, $gambar) {
-        include 'database.php';
+    include 'database.php';
 
         $stmt = $conn->prepare("INSERT INTO menu (nama, kategori, harga, tersedia, best_seller, gambar) VALUES (?, ?, ?, ?, ?, ?)");
-        // Gunakan 'i' untuk integer (0 atau 1) pada kolom boolean
+    // Gunakan 'i' untuk integer (0 atau 1) pada kolom boolean
         $stmt->bind_param("ssiiis", $nmenu, $nktg, $hrg, $trsd, $bs, $gambar);
 
-        if ($stmt->execute()) {
-            header("Location: ../menu-management.php");
-            exit;
-        } else {
-            echo "Error: " . $stmt->error;
-        }
-        
-        $stmt->close();
-        $conn->close();
+    if ($stmt->execute()) {
+        header("Location: ../menu-management.php");
+        exit;
+    } else {
+        echo "Error: " . $stmt->error;
     }
+    
+    $stmt->close();
+    $conn->close();
+}
 
-    function getmenu() {
-        include "database.php";
-        
-        $query = "SELECT * FROM menu ORDER BY id_menu ASC";
-        $result = $conn->query($query);
+function getmenu() {
+    include "database.php";
+    
+    $query = "SELECT * FROM menu ORDER BY id_menu ASC";
+    $result = $conn->query($query);
 
-        $nmenu = [];
-        if ($result) {
-            while ($row = $result->fetch_assoc()) {
-                $nmenu[] = $row;
-            }
+    $nmenu = [];
+    if ($result) {
+        while ($row = $result->fetch_assoc()) {
+            $nmenu[] = $row;
         }
-        
-        $conn->close();
-        return $nmenu;
     }
+    
+    $conn->close();
+    return $nmenu;
+}
 
     function createorder($nama, $meja, $cart) {
         include 'database.php';
@@ -117,7 +117,7 @@
     }
 
     function getorders($status = 'Diproses') {
-        include 'config/database.php';
+        include 'database.php';
 
         $stmt = $conn->prepare("SELECT o.id_order, o.nama_customer, o.no_meja, o.total, o.status_bayar, o.created_at, i.nama_menu, i.qty FROM orders o JOIN order_items i ON i.id_order = o.id_order WHERE o.status_order = ? ORDER BY o.id_order ASC, i.id_item ASC");
         $stmt->bind_param("s", $status);
@@ -139,10 +139,10 @@
                 ];
             }
             $orders[$id]['items'][] = ['nama' => $row['nama_menu'], 'qty' => $row['qty']];
-        }
+    }
 
-        $stmt->close();
-        $conn->close();
+    $stmt->close();
+    $conn->close();
         return array_values($orders);
     }
     
@@ -199,5 +199,24 @@
             }
         }
         return $users;
+}
+
+if (isset($_POST['hapus'])) {
+    $id = $_POST['id_menu'];
+    hapusmenu($id);
+}
+function hapusmenu($id) {
+    include 'database.php';
+
+    $stmt = $conn->prepare('DELETE FROM menu WHERE = ?');
+    $stmt->bind_param('i', $id);
+
+    if ($stmt->execute()) {
+        header('../menu-management.php');
+        exit;
     }
+
+    $stmt->close();
+    $conn->close();
+}
 ?>
