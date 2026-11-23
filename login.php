@@ -1,3 +1,31 @@
+<?php
+    require_once 'auth.php';
+    include 'config/eksekusi.php';
+
+    if(isset($_SESSION['user'])) {
+        $direct = halamanawal($_SESSION['user']['role']);
+        if($direct !== null) {
+            header("Location: ". $direct);
+            exit;
+        }
+    }
+
+    $error = '';
+    if($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['username'], $_POST['password'])) {
+        $user = handlelogin(trim($_POST['username']), $_POST['password']);
+
+        if(!$user) {
+            $error = 'Username atau Password salah';
+        } elseif (halamanawal($user['role']) === null) {
+            $error = 'Role "' . $user['role'] . '" belum punya akses ke aplikasi';
+        } else {
+            session_regenerate_id(true);
+            $_SESSION['user'] = $user;
+            header("Location: " . halamanawal($user['role']));
+            exit;
+        }
+    }
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -85,13 +113,17 @@
 </head>
 <body>
     <div class="login-container">
-        <form action="pos.php" method="POST">
+        <form action="login.php" method="POST">
             <h1>LOGIN</h1>
+            <?php if($error !== ''): ?>
+                <p class="error"><?= htmlspecialchars($error) ?></p>
+            <?php endif; ?>
+
             <div class="input-group">
                 <label for="username">Username:</label>
                 <div class="input-field">
                     <i class="fa-solid fa-user"></i>
-                    <input type="text" id="username" name="username" placeholder="mufid_barista" required>
+                    <input type="text" id="username" name="username" placeholder="mufid_barista" value="<?= htmlspecialchars($_POST['username'] ?? '') ?>" required>
                 </div>
             </div>
             <div class="input-group">
@@ -105,4 +137,4 @@
         </form>
     </div>
 </body>
-</html>
+</html> 

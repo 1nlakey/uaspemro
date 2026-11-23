@@ -1,3 +1,9 @@
+ <?php 
+   require_once 'auth.php';
+   wajibakses('user-management.php');
+   include 'config/eksekusi.php';
+   $users = getusers();
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -14,14 +20,11 @@
 </head>
 <body style="font-family: 'Cormorant Garamond', serif;">
     <div class="d-flex min-vh-100">
-        <?php 
-            include 'sidebar.php';
-            include 'config/eksekusi.php';
-            $users = getusers();
-         ?>
-        <main class="flex-grow-1 d-flex flex-column">
+        <?php include 'sidebar.php'; ?>
+        <main class="flex-grow-1 d-flex flex-column" style="min-width: 0";>
             <header class="page-header d-flex align-items-center px-4" style="height: 80px; background-color: var(--font-color); color: #fff;">
                 <h1 class="page-title m-2 fs-1 fw-bold">Management User</h1>
+                <?php include 'header-actions.php'; ?>
             </header>
             <div class="flex-grow-1 py-5 px-3 color-bg">
                 <!-- <div class="card color-box h-75" style="border-radius: 10px 10px 0 0;"> -->
