@@ -181,7 +181,7 @@ function getmenu() {
 }
 
 if (isset($_POST['hapus'])) {
-    $id = $_POST['id_menu']
+    $id = $_POST['id_menu'];
     hapusmenu($id);
 }
 function hapusmenu($id) {
