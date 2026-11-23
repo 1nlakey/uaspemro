@@ -199,24 +199,61 @@ function getmenu() {
             }
         }
         return $users;
-}
-
-if (isset($_POST['hapus'])) {
-    $id = $_POST['id_menu'];
-    hapusmenu($id);
-}
-function hapusmenu($id) {
-    include 'database.php';
-
-    $stmt = $conn->prepare('DELETE FROM menu WHERE = ?');
-    $stmt->bind_param('i', $id);
-
-    if ($stmt->execute()) {
-        header('../menu-management.php');
-        exit;
     }
 
-    $stmt->close();
-    $conn->close();
-}
+    if (isset($_POST['hapus'])) {
+        $id = $_POST['id_menu'];
+        hapusmenu($id);
+    }
+
+    function hapusmenu($id) {
+        include 'database.php';
+
+        $stmt = $conn->prepare('DELETE FROM menu WHERE = ?');
+        $stmt->bind_param('i', $id);
+
+        if ($stmt->execute()) {
+            header('../menu-management.php');
+            exit;
+        }
+
+        $stmt->close();
+        $conn->close();
+    }
+
+    function handlelogin($usn, $pswd) {
+        include 'database.php';
+
+        $stmt = $conn->prepare("SELECT id, username, password, role FROM users WHERE username = ? LIMIT 1");
+        $stmt->bind_param("s", $usn);
+        $stmt->execute();
+        $user = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+
+        if(!$user) {
+            $conn->close();
+            return false;
+        }
+
+        $pass = $user['password'];
+
+        if(password_get_info($pass)['algo']) {
+            $match = password_verify($pswd, $pass);
+        } else {
+            $match = hash_equals($pass, $pswd);
+
+            if($match) {
+                $hash = password_hash($pswd, PASSWORD_DEFAULT);
+                $upd = $conn->prepare("UPDATE users SET password = ? WHERE id = ?");
+                $upd->bind_param("si", $hash, $user['id']);
+                $upd->execute();
+                $upd->close();
+            }
+        }
+
+        $conn->close();
+
+        if(!$match) return false;
+        return ['id' => $user['id'], 'username' => $user['username'], 'role' => $user['role']];
+    }
 ?>

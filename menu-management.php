@@ -1,3 +1,9 @@
+ <?php 
+    require_once 'auth.php';
+    wajibakses('menu-management.php'); 
+    include 'config/eksekusi.php';
+    $menu = getmenu();
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -16,13 +22,11 @@
 </head>
 <body>
     <div class="d-flex min-vh-100">
-        <?php include 'sidebar.php'; 
-        include 'config/eksekusi.php';
-        $menu = getmenu();
-        ?>
-        <main class="flex-grow-1">
+        <?php include 'sidebar.php'; ?>
+        <main class="flex-grow-1" style="min-width: 0;">
             <header class="page-header d-flex align-items-center px-4" style="background-color: var(--font-color); color: #fff; height: 80px;">
                 <h3 class="page-title m-2 fs-1 fw-bold">Menu Management</h3>
+                <?php include 'header-actions.php'; ?>
             </header>
 
             <div class="d-flex justify-content-between align-items-center p-3">
