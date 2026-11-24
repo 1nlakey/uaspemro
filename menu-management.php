@@ -92,6 +92,7 @@
                     <thead class="table-secondary">
                         <tr>
                             <!-- <th>No.</th> -->
+                            <th>ID</th>
                             <th>Nama Menu</th>
                             <th>Kategori</th>
                             <th>Harga</th>
@@ -103,6 +104,7 @@
                     <tbody>
                         <?php foreach ($menu as $m): ?>
                             <tr>
+                                <td>#<?= htmlspecialchars($m['id_menu']) ?></td>
                                 <td><?= htmlspecialchars($m['nama']) ?></td>
                                 <td><?= htmlspecialchars($m['kategori']) ?></td>
                                 <td>Rp <?= number_format($m['harga'], 0, ',', '.') ?></td>
@@ -121,76 +123,15 @@
                                     <button class="btn btn-sm btn-outline-primary">
                                         <i class="bi bi-pencil"></i>
                                     </button>
-                                    <button class="btn btn-sm btn-outline-danger">
-                                        <i class="bi bi-trash"></i>
-                                    </button>
+                                    <form action="config/eksekusi.php" method="POST" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus menu ini?');">
+                                        <input type="hidden" name="id_menu" value="<?= htmlspecialchars($m['id_menu']) ?>">
+                                        <button type="submit" name="hapusmenu" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
-                        <!-- <tr>
-                            <td>1.</td>
-                            <td>Americano</td>
-                            <td>Coffee</td>
-                            <td>15.000 Rp</td>
-                            <td><span class="badge bg-success">Tersedia</span></td>
-                            <td><span class="badge bg-warning text-dark">Ya</span></td>
-                            <td>
-                                <button class="btn btn-sm btn-outline-primary">
-                                    <i class="bi bi-pencil"></i>
-                                </button>
-                                <button class="btn btn-sm btn-outline-danger">
-                                    <i class="bi bi-trash"></i>
-                                </button>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>2.</td>
-                            <td>Matcha</td>
-                            <td>Non-Coffee</td>
-                            <td>20.000 Rp</td>
-                            <td><span class="badge bg-success">Tersedia</span></td>
-                            <td><span class="badge bg-warning text-dark">Ya</span></td>
-                            <td>
-                                <button class="btn btn-sm btn-outline-primary">
-                                    <i class="bi bi-pencil"></i>
-                                </button>
-                                <button class="btn btn-sm btn-outline-danger">
-                                    <i class="bi bi-trash"></i>
-                                </button>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>3.</td>
-                            <td>Americano</td>
-                            <td>Coffee</td>
-                            <td>15.000 Rp</td>
-                            <td><span class="badge bg-success">Tersedia</span></td>
-                            <td><span class="badge bg-warning text-dark">Ya</span></td>
-                            <td>
-                                <button class="btn btn-sm btn-outline-primary">
-                                    <i class="bi bi-pencil"></i>
-                                </button>
-                                <button class="btn btn-sm btn-outline-danger">
-                                    <i class="bi bi-trash"></i>
-                                </button>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>4.</td>
-                            <td>Americano</td>
-                            <td>Coffee</td>
-                            <td>15.000 Rp</td>
-                            <td><span class="badge bg-success">Tersedia</span></td>
-                            <td><span class="badge bg-warning text-dark">Ya</span></td>
-                            <td>
-                                <button class="btn btn-sm btn-outline-primary">
-                                    <i class="bi bi-pencil"></i>
-                                </button>
-                                <button class="btn btn-sm btn-outline-danger">
-                                    <i class="bi bi-trash"></i>
-                                </button>
-                            </td>
-                        </tr> -->
                     </tbody>
                 </table>
             </div>

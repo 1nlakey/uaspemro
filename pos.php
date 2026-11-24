@@ -138,11 +138,7 @@
                         </div>
                     </div>
                     <?php endforeach; ?>
-                    <!-- tambah card lagi di sini -->
                 </div>
-                <!-- akhir area card -->
-
-                <!-- panel kanan -->
                 <div class="color-bg p-3 d-flex flex-column" style="width: 500px; flex-shrink: 0; height: 100%;">
                     <div class="card color-box rounded-3 h-100 w-100 d-flex flex-column shadow-sm overflow-hidden">
                         <div class="card-header d-flex justify-content-between align-items-center">

@@ -201,7 +201,7 @@ function getmenu() {
         return $users;
     }
 
-    if (isset($_POST['hapus'])) {
+    if (isset($_POST['hapusmenu'])) {
         $id = $_POST['id_menu'];
         hapusmenu($id);
     }
@@ -209,11 +209,13 @@ function getmenu() {
     function hapusmenu($id) {
         include 'database.php';
 
-        $stmt = $conn->prepare('DELETE FROM menu WHERE = ?');
+        $stmt = $conn->prepare('DELETE FROM menu WHERE id_menu = ?');
         $stmt->bind_param('i', $id);
 
         if ($stmt->execute()) {
-            header('../menu-management.php');
+            $stmt->close();
+            $conn->close();
+            header('Location: ../menu-management.php');
             exit;
         }
 
