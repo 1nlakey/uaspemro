@@ -35,7 +35,7 @@
                     + Tambah Menu
                 </button>
             </div>
-
+            <!-- modal tambah menu -->
             <div class="modal fade" id="myModal" tabindex="-1" aria-labelledby="myModalLabel" aria-hidden="true">
                 <div class="modal-dialog color-bg">
                     <div class="modal-content fw-semibold">
@@ -82,11 +82,25 @@
                                 </div>
                             </form>
                         </div>
-                        
                     </div>
                 </div>
             </div>
 
+            <!-- modal tambah menu -->
+            <div class="modal fade" id="myModalU" tabindex="-1" aria-labelledby="myModalLabel" aria-hidden="true">
+                <div class="modal-dialog color-bg">
+                    <div class="modal-content fw-semibold">
+                        <div class="modal-header color-bg">
+                            <h5 class="modal-title fw-bold" id="myModalLabel">Tambah Menu</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <h1>ini staw</h1>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
             <div class="table-responsive p-3">
                 <table class="table table-borderless table-hover align-middle text-center">
                     <thead class="table-secondary">
@@ -120,7 +134,8 @@
                                     </span>
                                 </td>
                                 <td>
-                                    <button class="btn btn-sm btn-outline-primary">
+                                    <button class="btn btn-sm btn-outline-primary"
+                                        data-bs-toggle="modal" data-bs-target="#myModalU">
                                         <i class="bi bi-pencil"></i>
                                     </button>
                                     <form action="config/eksekusi.php" method="POST" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus menu ini?');">

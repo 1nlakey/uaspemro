@@ -177,7 +177,9 @@ function getmenu() {
 
     function addusers($uname, $pswd, $roles) {
         include "database.php";
-        $query = "INSERT INTO users (username, password, role) VALUES ('$uname', '$pswd', '$roles')";
+
+        $hash_passwd = password_hash($pswd, PASSWORD_DEFAULT);
+        $query = "INSERT INTO users (username, password, role) VALUES ('$uname', '$hash_passwd', '$roles')";
 
         if($conn->query($query) === TRUE) {
             header("Location: user-management.php");
@@ -200,6 +202,53 @@ function getmenu() {
         }
         return $users;
     }
+
+    if (isset($_POST['editmenu'])) {
+    $id   = (int)$_POST['id_menu'];
+    $n    = $_POST['menu'];
+    $k    = $_POST['kategori'];
+    $h    = (int)$_POST['harga'];
+    $a    = isset($_POST['tersedia']) ? 1 : 0;
+    $best = isset($_POST['bestseller']) ? 1 : 0;
+    $gambar = uploadgambar($_FILES['gambar'] ?? null); // null jika tidak ada file baru
+
+    editmenu($id, $n, $k, $h, $a, $best, $gambar);
+    }
+
+    function editmenu($id, $nmenu, $nktg, $hrg, $trsd, $bs, $gambar) {
+    include 'database.php';
+
+    if ($gambar !== null) {
+        // Ambil nama gambar lama untuk dihapus setelah update berhasil
+        $q = $conn->prepare("SELECT gambar FROM menu WHERE id_menu = ?");
+        $q->bind_param("i", $id);
+        $q->execute();
+        $lama = $q->get_result()->fetch_assoc()['gambar'] ?? null;
+        $q->close();
+
+        $stmt = $conn->prepare("UPDATE menu SET nama = ?, kategori = ?, harga = ?, tersedia = ?, best_seller = ?, gambar = ? WHERE id_menu = ?");
+        $stmt->bind_param("ssiiisi", $nmenu, $nktg, $hrg, $trsd, $bs, $gambar, $id);
+    } else {
+        // Tidak ada gambar baru: kolom gambar tidak disentuh
+        $stmt = $conn->prepare("UPDATE menu SET nama = ?, kategori = ?, harga = ?, tersedia = ?, best_seller = ? WHERE id_menu = ?");
+        $stmt->bind_param("ssiiii", $nmenu, $nktg, $hrg, $trsd, $bs, $id);
+    }
+
+    if ($stmt->execute()) {
+        if (!empty($lama)) {
+            $path = __DIR__ . "/../uploads/menu/" . basename($lama);
+            if (is_file($path)) unlink($path);
+        }
+        $stmt->close();
+        $conn->close();
+        header("Location: ../menu-management.php");
+        exit;
+    }
+
+    echo "Error: " . $stmt->error;
+    $stmt->close();
+    $conn->close();
+}
 
     if (isset($_POST['hapusmenu'])) {
         $id = $_POST['id_menu'];
@@ -226,36 +275,17 @@ function getmenu() {
     function handlelogin($usn, $pswd) {
         include 'database.php';
 
-        $stmt = $conn->prepare("SELECT id, username, password, role FROM users WHERE username = ? LIMIT 1");
+        $stmt = $conn->prepare("SELECT username, password, role FROM users WHERE username = ? LIMIT 1");
         $stmt->bind_param("s", $usn);
         $stmt->execute();
         $user = $stmt->get_result()->fetch_assoc();
         $stmt->close();
-
-        if(!$user) {
-            $conn->close();
+        
+        $verify = password_verify($pswd, $user['password']);
+        if ($verify) {
+            return ['username' => $user['username'], 'role' => $user['role']];
+        } else {
             return false;
         }
-
-        $pass = $user['password'];
-
-        if(password_get_info($pass)['algo']) {
-            $match = password_verify($pswd, $pass);
-        } else {
-            $match = hash_equals($pass, $pswd);
-
-            if($match) {
-                $hash = password_hash($pswd, PASSWORD_DEFAULT);
-                $upd = $conn->prepare("UPDATE users SET password = ? WHERE id = ?");
-                $upd->bind_param("si", $hash, $user['id']);
-                $upd->execute();
-                $upd->close();
-            }
-        }
-
-        $conn->close();
-
-        if(!$match) return false;
-        return ['id' => $user['id'], 'username' => $user['username'], 'role' => $user['role']];
     }
 ?>
