@@ -1,16 +1,16 @@
 <?php
     if (isset($_POST['buatmenu'])) {
-    $n = $_POST['menu'];
-    $k = $_POST['kategori'];
-    $h = $_POST['harga'];
-    
-    // Konversi checkbox ke boolean (1 atau 0)
-    $a = isset($_POST['tersedia']) ? true : false;
-    $best = isset($_POST['bestseller']) ? true : false;
+        $n = $_POST['menu'];
+        $k = $_POST['kategori'];
+        $h = $_POST['harga'];
+        
+        // Konversi checkbox ke boolean (1 atau 0)
+        $a = isset($_POST['tersedia']) ? true : false;
+        $best = isset($_POST['bestseller']) ? true : false;
         $gambar = uploadgambar($_FILES['gambar'] ?? null);
 
         addmenu($n, $k, $h, $a, $best, $gambar);
-}
+    }
 
     function uploadgambar($file) {
         if(!$file || $file['error'] === UPLOAD_ERR_NO_FILE) return null;
@@ -29,40 +29,41 @@
 
         return $namaFile;
     }
+
     function addmenu($nmenu, $nktg, $hrg, $trsd, $bs, $gambar) {
-    include 'database.php';
+        include 'database.php';
 
         $stmt = $conn->prepare("INSERT INTO menu (nama, kategori, harga, tersedia, best_seller, gambar) VALUES (?, ?, ?, ?, ?, ?)");
-    // Gunakan 'i' untuk integer (0 atau 1) pada kolom boolean
-        $stmt->bind_param("ssiiis", $nmenu, $nktg, $hrg, $trsd, $bs, $gambar);
+        // Gunakan 'i' untuk integer (0 atau 1) pada kolom boolean
+            $stmt->bind_param("ssiiis", $nmenu, $nktg, $hrg, $trsd, $bs, $gambar);
 
-    if ($stmt->execute()) {
-        header("Location: ../menu-management.php");
-        exit;
-    } else {
-        echo "Error: " . $stmt->error;
-    }
-    
-    $stmt->close();
-    $conn->close();
-}
-
-function getmenu() {
-    include "database.php";
-    
-    $query = "SELECT * FROM menu ORDER BY id_menu ASC";
-    $result = $conn->query($query);
-
-    $nmenu = [];
-    if ($result) {
-        while ($row = $result->fetch_assoc()) {
-            $nmenu[] = $row;
+        if ($stmt->execute()) {
+            header("Location: ../menu-management.php");
+            exit;
+        } else {
+            echo "Error: " . $stmt->error;
         }
+        
+        $stmt->close();
+        $conn->close();
     }
-    
-    $conn->close();
-    return $nmenu;
-}
+
+    function getmenu() {
+        include "database.php";
+        
+        $query = "SELECT * FROM menu ORDER BY id_menu ASC";
+        $result = $conn->query($query);
+
+        $nmenu = [];
+        if ($result) {
+            while ($row = $result->fetch_assoc()) {
+                $nmenu[] = $row;
+            }
+        }
+        
+        $conn->close();
+        return $nmenu;
+    }
 
     function createorder($nama, $meja, $cart) {
         include 'database.php';
@@ -204,51 +205,51 @@ function getmenu() {
     }
 
     if (isset($_POST['editmenu'])) {
-    $id   = (int)$_POST['id_menu'];
-    $n    = $_POST['menu'];
-    $k    = $_POST['kategori'];
-    $h    = (int)$_POST['harga'];
-    $a    = isset($_POST['tersedia']) ? 1 : 0;
-    $best = isset($_POST['bestseller']) ? 1 : 0;
-    $gambar = uploadgambar($_FILES['gambar'] ?? null); // null jika tidak ada file baru
+        $id   = (int)$_POST['id_menu'];
+        $n    = $_POST['menu'];
+        $k    = $_POST['kategori'];
+        $h    = (int)$_POST['harga'];
+        $a    = isset($_POST['tersedia']) ? 1 : 0;
+        $best = isset($_POST['bestseller']) ? 1 : 0;
+        $gambar = uploadgambar($_FILES['gambar'] ?? null); // null jika tidak ada file baru
 
-    editmenu($id, $n, $k, $h, $a, $best, $gambar);
+        editmenu($id, $n, $k, $h, $a, $best, $gambar);
     }
 
     function editmenu($id, $nmenu, $nktg, $hrg, $trsd, $bs, $gambar) {
-    include 'database.php';
+        include 'database.php';
 
-    if ($gambar !== null) {
-        // Ambil nama gambar lama untuk dihapus setelah update berhasil
-        $q = $conn->prepare("SELECT gambar FROM menu WHERE id_menu = ?");
-        $q->bind_param("i", $id);
-        $q->execute();
-        $lama = $q->get_result()->fetch_assoc()['gambar'] ?? null;
-        $q->close();
+        if ($gambar !== null) {
+            // Ambil nama gambar lama untuk dihapus setelah update berhasil
+            $q = $conn->prepare("SELECT gambar FROM menu WHERE id_menu = ?");
+            $q->bind_param("i", $id);
+            $q->execute();
+            $lama = $q->get_result()->fetch_assoc()['gambar'] ?? null;
+            $q->close();
 
-        $stmt = $conn->prepare("UPDATE menu SET nama = ?, kategori = ?, harga = ?, tersedia = ?, best_seller = ?, gambar = ? WHERE id_menu = ?");
-        $stmt->bind_param("ssiiisi", $nmenu, $nktg, $hrg, $trsd, $bs, $gambar, $id);
-    } else {
-        // Tidak ada gambar baru: kolom gambar tidak disentuh
-        $stmt = $conn->prepare("UPDATE menu SET nama = ?, kategori = ?, harga = ?, tersedia = ?, best_seller = ? WHERE id_menu = ?");
-        $stmt->bind_param("ssiiii", $nmenu, $nktg, $hrg, $trsd, $bs, $id);
-    }
-
-    if ($stmt->execute()) {
-        if (!empty($lama)) {
-            $path = __DIR__ . "/../uploads/menu/" . basename($lama);
-            if (is_file($path)) unlink($path);
+            $stmt = $conn->prepare("UPDATE menu SET nama = ?, kategori = ?, harga = ?, tersedia = ?, best_seller = ?, gambar = ? WHERE id_menu = ?");
+            $stmt->bind_param("ssiiisi", $nmenu, $nktg, $hrg, $trsd, $bs, $gambar, $id);
+        } else {
+            // Tidak ada gambar baru: kolom gambar tidak disentuh
+            $stmt = $conn->prepare("UPDATE menu SET nama = ?, kategori = ?, harga = ?, tersedia = ?, best_seller = ? WHERE id_menu = ?");
+            $stmt->bind_param("ssiiii", $nmenu, $nktg, $hrg, $trsd, $bs, $id);
         }
+
+        if ($stmt->execute()) {
+            if (!empty($lama)) {
+                $path = __DIR__ . "/../uploads/menu/" . basename($lama);
+                if (is_file($path)) unlink($path);
+            }
+            $stmt->close();
+            $conn->close();
+            header("Location: ../menu-management.php");
+            exit;
+        }
+
+        echo "Error: " . $stmt->error;
         $stmt->close();
         $conn->close();
-        header("Location: ../menu-management.php");
-        exit;
     }
-
-    echo "Error: " . $stmt->error;
-    $stmt->close();
-    $conn->close();
-}
 
     if (isset($_POST['hapusmenu'])) {
         $id = $_POST['id_menu'];

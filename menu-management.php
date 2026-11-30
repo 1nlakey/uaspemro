@@ -1,8 +1,18 @@
- <?php 
+<?php
     require_once 'auth.php';
-    wajibakses('menu-management.php'); 
+    wajibakses('menu-management.php');
     include 'config/eksekusi.php';
     $menu = getmenu();
+
+    $editmenu = null;
+    if (isset($_POST['editmenuid'])) {
+        foreach ($menu as $m) {
+            if ((int)$m['id_menu'] === (int)$_POST['editmenuid']) {
+                $editmenu = $m;
+                break;
+            }
+        }
+    }
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -87,19 +97,73 @@
             </div>
 
             <!-- modal edit menu -->
-            <div class="modal fade" id="modalEdit" tabindex="-1" aria-labelledby="myModalLabel" aria-hidden="true">
-                <div class="modal-dialog color-bg">
-                    <div class="modal-content fw-semibold">
-                        <div class="modal-header color-bg">
-                            <h5 class="modal-title fw-bold" id="myModalLabel">Edit Menu</h5>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                        </div>
-                        <div class="modal-body">
-                            <form action="config/eksekusi.php" method="POST"
+            <?php if ($editmenu): ?>
+                <form id="closeForm" method="GET" action="menu-management.php"></form>
+
+                <div class="modal fade show" style="display:block;" tabindex="-1" role="dialog" aria-modal="true">
+                    <div class="modal-dialog color-bg">
+                        <div class="modal-content fw-semibold">
+                            <div class="modal-header color-bg">
+                                <h5 class="modal-title fw-bold">Edit Menu</h5>
+                                <button type="submit" form="closeForm" class="btn-close" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                <form action="config/eksekusi.php" method="POST" enctype="multipart/form-data">
+                                    <input type="hidden" name="id_menu" value="<?= (int)$editmenu['id_menu'] ?>">
+
+                                    <div class="mb-3">
+                                        <label for="editGambar" class="form-label">Gambar Menu</label>
+                                        <input type="file" class="form-control" id="editGambar" name="gambar"
+                                            accept="image/png, image/jpeg, image/webp">
+                                        <div class="form-text">Kosongkan jika tidak ingin mengganti gambar. JPG, PNG, atau WEBP Maksimal 2 MB.</div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="editNama" class="form-label">Nama Menu</label>
+                                        <input type="text" class="form-control" id="editNama" name="menu"
+                                            value="<?= htmlspecialchars($editmenu['nama']) ?>">
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="editKategori" class="form-label">Kategori</label>
+                                        <select class="form-select" id="editKategori" name="kategori">
+                                            <?php foreach (['Coffee', 'Non-Coffee', 'Food'] as $kat): ?>
+                                                <option value="<?= $kat ?>" <?= $editmenu['kategori'] === $kat ? 'selected' : '' ?>>
+                                                    <?= $kat ?>
+                                                </option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="editHarga" class="form-label">Harga</label>
+                                        <input type="number" class="form-control" id="editHarga" name="harga"
+                                            value="<?= (int)$editmenu['harga'] ?>">
+                                    </div>
+
+                                    <div class="mb-3 form-check">
+                                        <input type="checkbox" class="form-check-input" id="editTersedia" name="tersedia"
+                                            <?= $editmenu['tersedia'] ? 'checked' : '' ?>>
+                                        <label class="form-check-label" for="editTersedia">Tersedia</label>
+                                    </div>
+
+                                    <div class="mb-3 form-check">
+                                        <input type="checkbox" class="form-check-input" id="editBestSeller" name="bestseller"
+                                            <?= $editmenu['best_seller'] ? 'checked' : '' ?>>
+                                        <label class="form-check-label" for="editBestSeller">Best Seller</label>
+                                    </div>
+
+                                    <div class="modal-footer">
+                                        <button type="submit" form="closeForm" class="btn btn-secondary">Batal</button>
+                                        <button type="submit" class="btn btn-primary" name="editmenu">Simpan</button>
+                                    </div>
+                                </form>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
+                <div class="modal-backdrop fade show"></div>
+            <?php endif; ?>
             
             <div class="table-responsive p-3">
                 <table class="table table-borderless table-hover align-middle text-center">
@@ -134,10 +198,11 @@
                                     </span>
                                 </td>
                                 <td>
-                                    <button class="btn btn-sm btn-outline-primary"
-                                        data-bs-toggle="modal" data-bs-target="#myModalU">
-                                        <i class="bi bi-pencil"></i>
-                                    </button>
+                                    <form action="" method="POST" class="d-inline">
+                                        <button type="submit" name="editmenuid" value="<?= (int)$m['id_menu'] ?>" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                    </form>
                                     <form action="config/eksekusi.php" method="POST" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus menu ini?');">
                                         <input type="hidden" name="id_menu" value="<?= htmlspecialchars($m['id_menu']) ?>">
                                         <button type="submit" name="hapusmenu" class="btn btn-sm btn-outline-danger">
