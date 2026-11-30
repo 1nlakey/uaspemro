@@ -258,8 +258,7 @@ function getmenu() {
     function hapusmenu($id) {
         include 'database.php';
 
-        $stmt = $conn->prepare('DELETE FROM menu WHERE id_menu = ?');
-        $stmt->bind_param('i', $id);
+        $stmt = $conn->prepare('DELETE FROM menu WHERE id_menu = $id');
 
         if ($stmt->execute()) {
             $stmt->close();

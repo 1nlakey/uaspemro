@@ -86,16 +86,16 @@
                 </div>
             </div>
 
-            <!-- modal tambah menu -->
-            <div class="modal fade" id="myModalU" tabindex="-1" aria-labelledby="myModalLabel" aria-hidden="true">
+            <!-- modal edit menu -->
+            <div class="modal fade" id="modalEdit" tabindex="-1" aria-labelledby="myModalLabel" aria-hidden="true">
                 <div class="modal-dialog color-bg">
                     <div class="modal-content fw-semibold">
                         <div class="modal-header color-bg">
-                            <h5 class="modal-title fw-bold" id="myModalLabel">Tambah Menu</h5>
+                            <h5 class="modal-title fw-bold" id="myModalLabel">Edit Menu</h5>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
                         <div class="modal-body">
-                            <h1>ini staw</h1>
+                            <form action="config/eksekusi.php" method="POST"
                         </div>
                     </div>
                 </div>
