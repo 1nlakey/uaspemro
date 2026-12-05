@@ -271,4 +271,15 @@
             return false;
         }
     }
+
+    function headertitle() {
+        $title = [
+            'pos.php' => 'POS',
+            'incoming-order.php' => 'Incoming Order',
+            'menu-management.php' => 'Menu Management',
+            'order-history.php' => 'Order History',
+            'user-management.php' => 'User Management',
+        ];
+        return $title;
+    }
 ?>
