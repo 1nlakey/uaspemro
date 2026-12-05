@@ -70,51 +70,35 @@
 
         if(empty($cart)) return false;
 
-        $conn->begin_transaction();
-        try {
-            $id = array_map('intval', array_keys($cart));
-            $in = implode(',', $id);
-            $result = $conn->query("SELECT id_menu, nama, harga, tersedia FROM menu WHERE id_menu IN ($in)");
+        $stmt = $conn->prepare("INSERT INTO orders (nama_customer, no_meja, total, status_bayar, status_order) VALUES(?, ?, 0, 'Lunas', 'Diproses')");
+        $stmt->bind_param("si", $nama, $meja);
+        $stmt->execute();
+        $idorder = $conn->insert_id;
 
-            $menu = [];
-            while($r = $result->fetch_assoc()) {
-                $menu[(int)$r['id_menu']] = $r;
-            }
+        $stmtmenu = $conn->prepare("SELECT nama, harga FROM menu WHERE id_menu = ? AND tersedia = 1");
+        $stmtitem = $conn->prepare("INSERT INTO order_items (id_order, id_menu, nama_menu, harga, qty) VALUES (?, ?, ?, ?, ?)");
 
-            $total = 0;
-            $baris = [];
-            foreach($cart as $id => $qty) {
-                $id = (int)$id;
-                $qty = (int)$qty;
-                if($qty < 1 || !isset($menu[$id]) || !$menu[$id]['tersedia']) continue;
+        $total = 0;
+        foreach($cart as $idmenu => $qty) {
+            $idmenu = (int)$idmenu;
+            $qty = (int)$qty;
+            if($qty < 1) continue;
 
-                $harga = (int)$menu[$id]['harga'];
-                $total += $harga * $qty;
-                $baris[] = ['id' => $id, 'nama' => $menu[$id]['nama'], 'harga' => $harga, 'qty' => $qty];
-            }
+            $stmtmenu->bind_param("i", $idmenu);
+            $stmtmenu->execute();
+            $menu = $stmtmenu->get_result()->fetch_assoc();
+            if(!$menu) continue;
 
-            if(empty($baris)) throw new Exception("Tidak ada item yang valid");
-
-            $stmt = $conn->prepare("INSERT INTO orders (nama_customer, no_meja, total, status_bayar, status_order) VALUES (?, ?, ?, 'Lunas', 'Diproses')");
-            $stmt->bind_param("sii", $nama, $meja, $total);
-            if(!$stmt->execute()) throw new Exception($stmt->error);
-            $idOrder = $conn->insert_id;
-            $stmt->close();
-
-            $stmtItem = $conn->prepare("INSERT INTO order_items (id_order, id_menu, nama_menu, harga, qty) VALUES (?, ?, ?, ?, ?)");
-            foreach($baris as $b) {
-                $stmtItem->bind_param("iisii", $idOrder, $b['id'], $b['nama'], $b['harga'], $b['qty']);
-                if(!$stmtItem->execute()) throw new Exception($stmtItem->error);
-            }
-            $stmtItem->close();
-            $conn->commit();
-            $conn->close();
-            return $idOrder;
-        } catch(Throwable $e) {
-            $conn->rollback();
-            $conn->close();
-            return false;
+            $stmtitem->bind_param("iisii", $idorder, $idmenu, $menu['nama'], $menu['harga'], $qty);
+            $stmtitem->execute();
+            $total += $menu['harga'] * $qty;
         }
+
+        $stmttotal = $conn->prepare("UPDATE orders SET total = ? WHERE id_order = ?");
+        $stmttotal->bind_param("ii", $total, $idorder);
+        $stmttotal->execute();
+
+        return $idorder;
     }
 
     function getorders($status = 'Diproses') {
@@ -220,7 +204,6 @@
         include 'database.php';
 
         if ($gambar !== null) {
-            // Ambil nama gambar lama untuk dihapus setelah update berhasil
             $q = $conn->prepare("SELECT gambar FROM menu WHERE id_menu = ?");
             $q->bind_param("i", $id);
             $q->execute();
@@ -230,7 +213,6 @@
             $stmt = $conn->prepare("UPDATE menu SET nama = ?, kategori = ?, harga = ?, tersedia = ?, best_seller = ?, gambar = ? WHERE id_menu = ?");
             $stmt->bind_param("ssiiisi", $nmenu, $nktg, $hrg, $trsd, $bs, $gambar, $id);
         } else {
-            // Tidak ada gambar baru: kolom gambar tidak disentuh
             $stmt = $conn->prepare("UPDATE menu SET nama = ?, kategori = ?, harga = ?, tersedia = ?, best_seller = ? WHERE id_menu = ?");
             $stmt->bind_param("ssiiii", $nmenu, $nktg, $hrg, $trsd, $bs, $id);
         }
@@ -259,7 +241,8 @@
     function hapusmenu($id) {
         include 'database.php';
 
-        $stmt = $conn->prepare('DELETE FROM menu WHERE id_menu = $id');
+        $stmt = $conn->prepare('DELETE FROM menu WHERE id_menu = ?');
+        $stmt->bind_param('i', $id);
 
         if ($stmt->execute()) {
             $stmt->close();

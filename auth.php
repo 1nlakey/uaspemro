@@ -14,7 +14,7 @@
     }
 
     function rolesidebar() {
-        return ['Super Admin', 'Admin', 'Owner'];
+        return ['Super Admin', 'Admin', 'Owner', 'Kasir', 'Barista'];
     }
 
     function punyasidebar() {
