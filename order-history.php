@@ -24,7 +24,6 @@
         <main class="flex-grow-1" style="min-width: 0;">
             <header class="page-header d-flex align-items-center px-4" style="background-color: var(--font-color); color: #fff; height: 80px;">
                 <h3 class="page-title m-2 fs-1 fw-bold">Order History</h3>
-                <?php include 'header-actions.php'; ?>
             </header>
         
         <div class="table-responsive p-3">

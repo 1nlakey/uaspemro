@@ -101,7 +101,7 @@
         <main class="flex-grow-1 d-flex flex-column h-100 overflow-hidden">
             <header class="page-header d-flex align-items-center px-4 flex-shrink-0" style="height: 80px; background-color: var(--font-color); color: #fff;">
                 <h1 class="page-title m-2 fs-1 fw-bold">Kasir (POS)</h1>
-                <?php include 'header-actions.php'; ?>
+
             </header>
             <?php if($flash): ?>
                 <div class="alert alert-<?= htmlspecialchars($flash[0]) ?> m-3 mb-3 flex-shrink-0 fw-semibold" role="alert">
