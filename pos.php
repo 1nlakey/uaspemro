@@ -87,7 +87,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kasir</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -99,10 +99,7 @@
        <?php include 'sidebar.php'; ?>
 
         <main class="flex-grow-1 d-flex flex-column h-100 overflow-hidden">
-            <header class="page-header d-flex align-items-center px-4 flex-shrink-0" style="height: 80px; background-color: var(--font-color); color: #fff;">
-                <h1 class="page-title m-2 fs-1 fw-bold">Kasir (POS)</h1>
-
-            </header>
+            <?php include 'header.php'; ?>
             <?php if($flash): ?>
                 <div class="alert alert-<?= htmlspecialchars($flash[0]) ?> m-3 mb-3 flex-shrink-0 fw-semibold" role="alert">
                     <?= htmlspecialchars($flash[1]) ?>

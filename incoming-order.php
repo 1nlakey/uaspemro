@@ -30,6 +30,7 @@
     <meta http-equiv="refresh" content="15">
     <title>Incoming Orders</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link rel="stylesheet" href="css/style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -43,9 +44,7 @@
 
         <div class="flex-grow-1" style="min-width: 0;">
 
-            <header class="page-header d-flex align-items-center px-4" style="background-color: var(--font-color); color: var(--primary-color); height: 80px;">
-                <h1 class="page-title m-2 fs-2">Incoming Orders</h1>
-            </header>
+            <?php include 'header.php'; ?>
 
             <?php if($flash): ?>
                 <div class="alert alert-<?= htmlspecialchars($flash[0]) ?> mx-4 mt-4 mb-0 fw-semibold" role="alert">

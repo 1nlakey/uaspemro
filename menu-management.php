@@ -20,7 +20,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Menu - Management</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
@@ -34,9 +34,7 @@
     <div class="d-flex min-vh-100">
         <?php include 'sidebar.php'; ?>
         <main class="flex-grow-1" style="min-width: 0;">
-            <header class="page-header d-flex align-items-center px-4" style="background-color: var(--font-color); color: #fff; height: 80px;">
-                <h3 class="page-title m-2 fs-1 fw-bold">Menu Management</h3>
-            </header>
+            <?php include 'header.php'; ?>
 
             <div class="d-flex justify-content-between align-items-center p-3">
                 <h4 style="font-weight: bold;">Daftar Menu</h4>
