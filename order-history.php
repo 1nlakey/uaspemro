@@ -58,7 +58,7 @@
                     <tbody>
                      <?php
                         if ($result->num_rows > 0) {
-                            // output data tiap baris
+                            // output data tiap barismmk
                             while ($row = $result->fetch_assoc()) {
                                 echo "<tr>";
                                 echo "<td>#" . str_pad($row['id_order'], 3) . "</td>";
