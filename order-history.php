@@ -1,6 +1,17 @@
 <?php 
     require_once 'auth.php';
     wajibakses('order-history.php');
+     include 'config/database.php';   // menghasilkan variabel $conn
+
+    // Ambil pesanan yang sudah selesai (PHP MySQL Select Data)
+    $sql = "SELECT o.id_order, o.nama_customer, o.no_meja, o.total, o.created_at,
+                   GROUP_CONCAT(CONCAT(i.qty, 'x ', i.nama_menu) SEPARATOR ', ') AS menu
+            FROM orders o
+            JOIN order_items i ON i.id_order = o.id_order
+            WHERE o.status_order = 'Selesai'
+            GROUP BY o.id_order
+            ORDER BY o.nama_customer ASC";
+    $result = $conn->query($sql);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -37,26 +48,31 @@
                         <tr>
                             <th>Id</th>
                             <th>Customer</th>
-                            <th>Order Menu</th>
+                            <th>No Meja</th>
+                            <th>Menu</th>
                             <th>Tanggal</th>
                             <th>Total</th>
-                            <th>Action</th>
                         </tr>
-                        <!-- azhar tambrus -->
                     </thead>
                     <tbody>
-                        <tr>
-                            <td>#01</td>
-                            <td>Azhar</td>
-                            <td>Americano</td>
-                            <td>10-11-2026</td>
-                            <td>Rp.100.000</td>
-                            <td>
-                                <button class="btn btn-sm btn-outline-primary">
-                                    <i class="bi bi-eye"></i>
-                                </button>
-                            </td>
-                        </tr>
+                     <?php
+                        if ($result->num_rows > 0) {
+                            // output data tiap barismmk
+                            while ($row = $result->fetch_assoc()) {
+                                echo "<tr>";
+                                echo "<td>#" . str_pad($row['id_order'], 3) . "</td>";
+                                echo "<td>" . htmlspecialchars($row['nama_customer']) . "</td>";
+                                echo "<td>" . $row['no_meja'] . "</td>";
+                                echo "<td>" . htmlspecialchars($row['menu']) . "</td>";
+                                echo "<td>" . date('d-m-Y H:i', strtotime($row['created_at'])) . "</td>";
+                                echo "<td>Rp" . number_format($row['total'], 0, ',', '.') . "</td>";
+                                echo "</tr>";
+                            }
+                        } else {
+                            echo "<tr><td colspan='6' class='text-muted py-4'>Belum ada riwayat pesanan</td></tr>";
+                        }
+                        $conn->close();
+                        ?>
                     </tbody>
                 </table>
             </form>
