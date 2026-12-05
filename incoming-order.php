@@ -45,7 +45,6 @@
 
             <header class="page-header d-flex align-items-center px-4" style="background-color: var(--font-color); color: var(--primary-color); height: 80px;">
                 <h1 class="page-title m-2 fs-2">Incoming Orders</h1>
-                <!-- <?php include 'header-actions.php'; ?> -->
             </header>
 
             <?php if($flash): ?>
