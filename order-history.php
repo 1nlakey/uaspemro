@@ -1,6 +1,17 @@
 <?php 
     require_once 'auth.php';
     wajibakses('order-history.php');
+     include 'config/database.php';   // menghasilkan variabel $conn
+
+    // Ambil pesanan yang sudah selesai (PHP MySQL Select Data)
+    $sql = "SELECT o.id_order, o.nama_customer, o.no_meja, o.total, o.created_at,
+                   GROUP_CONCAT(CONCAT(i.qty, 'x ', i.nama_menu) SEPARATOR ', ') AS menu
+            FROM orders o
+            JOIN order_items i ON i.id_order = o.id_order
+            WHERE o.status_order = 'Selesai'
+            GROUP BY o.id_order
+            ORDER BY o.nama_customer ASC";
+    $result = $conn->query($sql);
 ?>
 <!DOCTYPE html>
 <html lang="en">
