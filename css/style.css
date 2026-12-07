@@ -25,15 +25,10 @@ body {
     background-color: var(--input-color)
 }
 
-.sidebar .nav-link {
+.nav-link {
     --bs-nav-link-color: var(--button-color);
     --bs-nav-link-hover-color: var(--button-color);
     --bs-nav-link-active-color: var(--button-color);
-}
-
-.sidebar-slot {
-    width: 250px;
-    flex-shrink: 0;
 }
 
 .order-title {

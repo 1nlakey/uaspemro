@@ -58,7 +58,6 @@
                     <div class="text-center py-5 color-font">
                         <i class="fa-solid fa-mug-hot fs-1 mb-3 d-block"></i>
                         <p class="fw-bold mb-0">Belum ada pesanan masuk</p>
-                        <small>Halaman ini diperbarui otomatis setiap 15 detik.</small>
                     </div>
                 <?php else: ?>
                 <div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-4">
