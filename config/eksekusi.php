@@ -195,7 +195,7 @@
         $h    = (int)$_POST['harga'];
         $a    = isset($_POST['tersedia']) ? 1 : 0;
         $best = isset($_POST['bestseller']) ? 1 : 0;
-        $gambar = uploadgambar($_FILES['gambar'] ?? null); // null jika tidak ada file baru
+        $gambar = uploadgambar($_FILES['gambar'] ?? null);
 
         editmenu($id, $n, $k, $h, $a, $best, $gambar);
     }
