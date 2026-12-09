@@ -27,7 +27,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/menu.css">
+    <link rel="stylesheet" href="css/style.css">
     <link rel="icon" type="image/x-icon" href="favicon.ico">
 </head>
 <body>
@@ -36,8 +36,8 @@
         <main class="flex-grow-1" style="min-width: 0;">
             <?php include 'header.php'; ?>
 
-            <div class="d-flex justify-content-between align-items-center p-3">
-                <h4 style="font-weight: bold;">Daftar Menu</h4>
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 p-3">
+                <h4 class="m-0" style="font-weight: bold;">Daftar Menu</h4>
                 <button type="button" class="btn btn-primary btn-tambah-menu" data-bs-toggle="modal" data-bs-target="#myModal" style="background-color: var(--button-color); border: none;">
                     + Tambah Menu
                 </button>
@@ -162,39 +162,42 @@
                 <div class="modal-backdrop fade show"></div>
             <?php endif; ?>
             
-            <div class="table-responsive p-3">
+            <div class="table-responsive p-2 p-md-3">
                 <table class="table table-borderless table-hover align-middle text-center">
                     <thead class="table-secondary">
                         <tr>
-                            <!-- <th>No.</th> -->
-                            <th>ID</th>
+                            <th class="d-none d-md-table-cell">ID</th>
                             <th>Nama Menu</th>
-                            <th>Kategori</th>
+                            <th class="d-none d-md-table-cell">Kategori</th>
                             <th>Harga</th>
                             <th>Status</th>
-                            <th>Best Seller</th>
+                            <th class="d-none d-md-table-cell">Best Seller</th>
                             <th>Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
                         <?php foreach ($menu as $m): ?>
                             <tr>
-                                <td>#<?= htmlspecialchars($m['id_menu']) ?></td>
-                                <td><?= htmlspecialchars($m['nama']) ?></td>
-                                <td><?= htmlspecialchars($m['kategori']) ?></td>
+                                <td class="d-none d-md-table-cell">#<?= htmlspecialchars($m['id_menu']) ?></td>
+                                <td>
+                                    <?= htmlspecialchars($m['nama']) ?>
+                                    <div class="d-md-none small fw-normal text-muted">
+                                        #<?= htmlspecialchars($m['id_menu']) ?> &middot; <?= htmlspecialchars($m['kategori']) ?><?= $m['best_seller'] ? ' &middot; Best Seller' :  '' ?>
+                                    </div>
+                                </td>
+                                <td class="d-none d-md-table-cell"><?= htmlspecialchars($m['kategori']) ?></td>
                                 <td>Rp <?= number_format($m['harga'], 0, ',', '.') ?></td>
                                 <td>
-                                    <!-- Mengecek nilai boolean true/1 atau false/0 -->
                                     <span class="badge <?= ($m['tersedia']) ? 'bg-success' : 'bg-secondary' ?>">
                                         <?= ($m['tersedia']) ? 'Tersedia' : 'Habis' ?>
                                     </span>
                                 </td>
-                                <td>
+                                <td class="d-none d-md-table-cell">
                                     <span class="badge <?= ($m['best_seller']) ? 'bg-warning text-dark' : 'bg-light text-dark' ?>">
                                         <?= ($m['best_seller']) ? 'Ya' : 'Tidak' ?>
                                     </span>
                                 </td>
-                                <td>
+                                <td class="text-nowrap">
                                     <form action="" method="POST" class="d-inline">
                                         <button type="submit" name="editmenuid" value="<?= (int)$m['id_menu'] ?>" class="btn btn-sm btn-outline-primary">
                                             <i class="bi bi-pencil"></i>

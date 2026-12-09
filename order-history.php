@@ -1,16 +1,9 @@
 <?php 
     require_once 'auth.php';
     wajibakses('order-history.php');
-    include 'config/database.php';
+    include  'config/eksekusi.php';
 
-    $sql = "SELECT o.id_order, o.nama_customer, o.no_meja, o.total, o.created_at,
-                   GROUP_CONCAT(CONCAT(i.qty, 'x ', i.nama_menu) SEPARATOR ', ') AS menu
-            FROM orders o
-            JOIN order_items i ON i.id_order = o.id_order
-            WHERE o.status_order = 'Selesai'
-            GROUP BY o.id_order
-            ORDER BY o.nama_customer ASC";
-    $result = $conn->query($sql);
+   $orderhistory = getorderhistory();
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -25,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/menu.css">
+    <link rel="stylesheet" href="css/style.css">
     <link rel="icon" type="image/x-icon" href="favicon.ico">
 </head>
 <body>
@@ -33,44 +26,49 @@
         <?php include 'sidebar.php'; ?>
         <main class="flex-grow-1" style="min-width: 0;">
             <?php include 'header.php'; ?>
-            <div class="table-responsive p-3">
-                <div class="table-responsive p-3">
-                    <div class="d-flex justify-content-between align-items-center p-3">
+            <div class="p-2 p-md-3">
+                <div class="d-flex justify-content-between align-items-center p-2 p-md-3">
                     <h4 style="font-weight: bold;">Pesanan</h4>
-                    </div>
-                    <form action="" method="post">
+                </div>
+                <div class="table-responsive">
                     <table class="table table-borderless table-hover align-middle text-center">
                         <thead>
                             <tr>
                                 <th>ID</th>
                                 <th>Customer</th>
-                                <th>No Meja</th>
-                                <th>Menu</th>
-                                <th>Tanggal</th>
+                                <th class="d-none d-md-table-cell">No Meja</th>
+                                <th class="d-none d-md-table-cell">Menu</th>
+                                <th class="d-none d-md-table-cell">Tanggal</th>
                                 <th>Total</th>
+                                <th>Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
-                        <?php
-                            if ($result->num_rows > 0) {
-                                while ($row = $result->fetch_assoc()) {
-                                    echo "<tr>";
-                                    echo "<td>#" . str_pad($row['id_order'], 3) . "</td>";
-                                    echo "<td>" . htmlspecialchars($row['nama_customer']) . "</td>";
-                                    echo "<td>" . $row['no_meja'] . "</td>";
-                                    echo "<td>" . htmlspecialchars($row['menu']) . "</td>";
-                                    echo "<td>" . date('d-m-Y H:i', strtotime($row['created_at'])) . "</td>";
-                                    echo "<td>Rp" . number_format($row['total'], 0, ',', '.') . "</td>";
-                                    echo "</tr>";
-                                }
-                            } else {
-                                echo "<tr><td colspan='6' class='text-muted py-4'>Belum ada riwayat pesanan</td></tr>";
-                            }
-                            $conn->close();
-                        ?>
+                            <?php foreach ($orderhistory as $order): ?>
+                                <tr>
+                                    <td><?= htmlspecialchars($order['id_order']) ?></td>
+                                    <td>
+                                        <?= htmlspecialchars($order['nama_customer']) ?>
+                                        <div class="d-md-none small fw-normal text-muted">
+                                            Meja <?= htmlspecialchars($order['no_meja']) ?> &middot; <?= htmlspecialchars($order['created_at']) ?>
+                                        </div>
+                                        <div class="d-md-none small fw-normal text-muted"><?= htmlspecialchars($order['menu']) ?></div>
+                                    </td>
+                                    <td class="d-none d-md-table-cell"><?= htmlspecialchars($order['no_meja']) ?></td>
+                                    <td class="d-none d-md-table-cell"><?= htmlspecialchars($order['menu']) ?></td>
+                                    <td class="d-none d-md-table-cell"><?= htmlspecialchars($order['created_at']) ?></td>
+                                    <td>Rp <?= number_format($order['total'], 0, ',', '.') ?></td>
+                                    <td>
+                                        <form action="config/eksekusi.php" method="POST" onsubmit="return confirm('Apakah anda yakin ingin mengubah status pesanan ini?');">
+                                            <button type="submit" name="undoorder" value="<?= (int)$order['id_order'] ?>" class="btn btn-sm btn-outline-primary">
+                                                <i class="bi bi-arrow-counterclockwise"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
                         </tbody>
                     </table>
-                </form>
                 </div>
             </div>
         </main>
