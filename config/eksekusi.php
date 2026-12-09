@@ -174,9 +174,61 @@
         }
     }
 
+    if(isset($_POST['hapususer'])) {
+        $id = (int)$_POST['hapususer'];
+        hapususers($id);
+    }
+
+    function hapususers($id) {
+        include "database.php";
+        $query = "DELETE FROM users WHERE id = $id";
+        if($conn->query($query) === TRUE) {
+            header("Location: ../user-management.php");
+            exit;
+        } else {
+            echo "Error: " . $query . "<br>" , $conn->error;
+        }
+    }
+
+    if(isset($_POST['edituser'])) {
+        $id = $_POST['id_user'];
+        $uname = $_POST['username'];
+        $pswd = $_POST['password'];
+        $roles = $_POST['role'];
+
+        editusers($id, $uname, $pswd, $roles);
+    }
+
+    function showpassword($id) {
+        include "database.php";
+        $query = "SELECT password FROM users WHERE id = $id";
+        $result = $conn->query($query);
+        if($result && $row = $result->fetch_assoc()) {
+            return $row['password'];
+        }
+    }
+
+    function editusers($id, $uname, $pswd, $roles) {
+        include 'database.php';
+
+        if(!empty($pswd)) {
+            $hash_passwd = password_hash($pswd, PASSWORD_DEFAULT);
+            $query = "UPDATE users SET username = '$uname', password = '$hash_passwd', role = '$roles' WHERE id = $id";
+        } else {
+            $query = "UPDATE users SET username = '$uname', role = '$roles' WHERE id = $id";
+        }
+
+        if($conn->query($query) === TRUE) {
+            header("Location: ../user-management.php");
+            exit;
+        } else {
+            echo "Error: " . $query . "<br>" , $conn->error;
+        }
+    }
+
     function getusers() {
         include "database.php";
-        $query = "SELECT id, username, role FROM users ORDER BY id ASC";
+        $query = "SELECT id, username, role, password FROM users ORDER BY id ASC";
         $result = $conn->query($query);
 
         $users = [];
@@ -263,13 +315,16 @@
         $stmt->execute();
         $user = $stmt->get_result()->fetch_assoc();
         $stmt->close();
-        
-        $verify = password_verify($pswd, $user['password']);
-        if ($verify) {
-            return ['username' => $user['username'], 'role' => $user['role']];
-        } else {
+
+        if (!$user) {
             return false;
         }
+
+        if (!password_verify($pswd, $user['password'])) {
+            return false; 
+        }
+
+        return ['username' => $user['username'], 'role' => $user['role']];
     }
 
     function headertitle() {
@@ -281,5 +336,44 @@
             'user-management.php' => 'User Management',
         ];
         return $title;
+    }
+
+    function getorderhistory() {
+        include 'database.php';
+
+        $sql = "SELECT o.id_order, o.nama_customer, o.no_meja, o.total, o.created_at,
+                       GROUP_CONCAT(CONCAT(i.qty, 'x ', i.nama_menu) SEPARATOR ', ') AS menu
+                FROM orders o
+                JOIN order_items i ON i.id_order = o.id_order
+                WHERE o.status_order = 'Selesai'
+                GROUP BY o.id_order
+                ORDER BY o.nama_customer ASC";
+        $result = $conn->query($sql);
+
+        $orders = [];
+        if ($result) {
+            while ($row = $result->fetch_assoc()) {
+                $orders[] = $row;
+            }
+        }
+
+        $conn->close();
+        return $orders;
+    }
+
+    if(isset($_POST['undoorder'])) {
+        $idOrder = (int)$_POST['undoorder'];
+        undoorder($idOrder);
+    }
+    function undoorder($id) {
+        include 'database.php';
+
+        $stmt = $conn->prepare("UPDATE orders SET status_order = 'Diproses' WHERE id_order = ? AND status_order = 'Selesai'");
+        $stmt->bind_param("i", $id);
+        $stmt->execute();
+        $stmt->close();
+        $conn->close();
+        header('Location: ../order-history.php');
+        exit;
     }
 ?>

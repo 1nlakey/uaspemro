@@ -56,6 +56,8 @@
                 break;
         }
 
+        $aksikeranjang = ['plus', 'minus', 'hapus', 'kosongkan'];
+        $kembali = in_array($_POST['aksi'], $aksikeranjang, true) ? 'pos.php#panel-pesanan' :  'pos.php';
         header("Location: pos.php");
         exit;
     }
@@ -79,6 +81,7 @@
             'subtotal' => $subtotal,
         ];
     }
+    $jumlahitem = array_sum(array_column($items, 'qty'));
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -95,10 +98,10 @@
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="color-bg">
-    <div class="d-flex vh-100 overflow-hidden">
+    <div class="pos-layout d-flex">
        <?php include 'sidebar.php'; ?>
 
-        <main class="flex-grow-1 d-flex flex-column h-100 overflow-hidden">
+        <main class="pos-main flex-grow-1 d-flex flex-column">
             <?php include 'header.php'; ?>
             <?php if($flash): ?>
                 <div class="alert alert-<?= htmlspecialchars($flash[0]) ?> m-3 mb-3 flex-shrink-0 fw-semibold" role="alert">
@@ -106,88 +109,103 @@
                 </div>
             <?php endif; ?>
 
-            <div class="d-flex flex-grow-1 overflow-hidden">
-                <!-- area card -->
-                <div class="d-flex flex-wrap gap-4 p-4 align-content-start color-bg flex-grow-1 overflow-y-auto">
-                    <?php foreach($menus as $m): ?>
-                    <div class="card p-2 color-box" style="width: 20%; border: 1px solid #221812;">
-                        <div class="card-body d-flex flex-column">
-                            <img src="<?= $m['gambar'] ? 'uploads/menu/' . htmlspecialchars($m['gambar']) : 'assets/1.png' ?>"
-                                alt="<?= htmlspecialchars($m['nama']) ?>"
-                                class="w-100 object-fit-cover rounded" style="height: 150px;">
-                            <div class="mb-2 mt-2">
-                                <p class="card-text m-auto fw-bold fs-5">
-                                    <span class="badge rounded-pill bg-secondary"><?= htmlspecialchars($m['kategori']) ?></span>
-                                    <?php if($m['best_seller']): ?>
-                                        <span class="badge rounded-pill bg-warning text-dark">Best Seller</span>
-                                    <?php endif; ?>
-                                </p>
-                                <p class="card-text m-auto fw-bold fs-5"><?= htmlspecialchars($m['nama']) ?></p>
-                                <p class="card-text m-auto fw-bold fs-6">Rp.<?= number_format($m['harga'], 0, ',', '.') ?></p>
-                            </div>
-                            <form method="POST" class="mt-auto">
-                                <input type="hidden" name="aksi" value="tambah">
-                                <input type="hidden" name="id" value="<?= (int)$m['id_menu'] ?>">
-                                <button type="submit" class="add-to-cart" <?= $m['tersedia'] ? '' : 'disabled' ?>>
-                                    <?= $m['tersedia'] ? 'Add To Cart' : 'Habis' ?>
-                                </button>
-                            </form>
-                        </div>
-                    </div>
-                    <?php endforeach; ?>
-                </div>
-                <div class="color-bg p-3 d-flex flex-column" style="width: 500px; flex-shrink: 0; height: 100%;">
-                    <div class="card color-box rounded-3 h-100 w-100 d-flex flex-column shadow-sm overflow-hidden">
-                        <div class="card-header d-flex justify-content-between align-items-center">
-                            <div>
-                                <h2 class="fs-4 fw-bold m-0 text-dark">Detail Pesanan</h2>
-                            </div>
-                            <form method="POST" class="m-0">
-                                <input type="hidden" name="aksi" value="kosongkan">
-                                <button type="submit" class="btn btn-s text-secondary border-0 p-1" title="Kosongkan Keranjang">
-                                    <i class="fa-regular fa-trash-can fa-lg"></i>
-                                </button>
-                            </form>
-                        </div>
-
-                        <div class="card-body overflow-y-auto flex-grow-1">
-                            <?php if (empty($items)): ?>
-                                <p class="text-center text-muted mt-3">Keranjang masih kosong</p>
-                            <?php endif; ?>
-
-                            <?php foreach ($items as $it): ?>
-                            <div class="card p-3 mb-3 border bg-white shadow-sm rounded-3">
-                                <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <h6 class="fw-bold text-dark mb-0"><?= htmlspecialchars($it['nama']) ?></h6>
-                                    <span class="fw-bold text-dark">Rp <?= number_format($it['subtotal'], 0, ',', '.') ?></span>
-                                </div>
-
-                                <form method="POST" class="d-flex justify-content-between align-items-center m-0">
-                                    <input type="hidden" name="id" value="<?= (int)$it['id'] ?>">
-                                    <div class="d-inline-flex align-items-center border rounded-pill px-2 py-1 gap-3 bg-white">
-                                        <button type="submit" name="aksi" value="minus" class="btn btn-sm p-0 border-0 fw-bold text-secondary" style="width: 20px; line-height: 1;">−</button>
-                                        <span class="fw-bold text-dark small" style="min-width: 14px; text-align: center;"><?= $it['qty'] ?></span>
-                                        <button type="submit" name="aksi" value="plus" class="btn btn-sm p-0 border-0 fw-bold text-secondary" style="width: 20px; line-height: 1;">+</button>
+             <div class="pos-body d-flex flex-column flex-lg-row flex-grow-1">
+                <div class="pos-scroll col-12 col-lg-7 col-xl-8 col-xxl-9 color-bg p-3 p-lg-4">
+                    <div class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-3 g-lg-4">
+                        <?php foreach($menus as $m): ?>
+                        <div class="col">
+                            <div class="card h-100 p-1 p-md-2 color-box" style="border: 1px solid #221812;">
+                                <div class="card-body d-flex flex-column p-2 p-md-3">
+                                    <img src="<?= $m['gambar'] ? 'uploads/menu/' . htmlspecialchars($m['gambar']) : 'assets/1.png' ?>"
+                                        alt="<?= htmlspecialchars($m['nama']) ?>"
+                                        class="w-100 object-fit-cover rounded" style="height: 150px;">
+                                    <div class="mb-2 mt-2">
+                                        <p class="card-text m-auto fw-bold fs-5">
+                                            <span class="badge rounded-pill bg-secondary"><?= htmlspecialchars($m['kategori']) ?></span>
+                                            <?php if($m['best_seller']): ?>
+                                                <span class="badge rounded-pill bg-warning text-dark">Best Seller</span>
+                                            <?php endif; ?>
+                                        </p>
+                                        <p class="card-text m-auto fw-bold fs-5"><?= htmlspecialchars($m['nama']) ?></p>
+                                        <p class="card-text m-auto fw-bold fs-6">Rp.<?= number_format($m['harga'], 0, ',', '.') ?></p>
                                     </div>
-                                    <button type="submit" name="aksi" value="hapus" class="btn btn-sm text-secondary p-0 border-0" title="Hapus item">
-                                        <i class="fa-regular fa-trash-can"></i>
+                                    <form method="POST" class="mt-auto">
+                                        <input type="hidden" name="aksi" value="tambah">
+                                        <input type="hidden" name="id" value="<?= (int)$m['id_menu'] ?>">
+                                        <button type="submit" class="add-to-cart" <?= $m['tersedia'] ? '' : 'disabled' ?>>
+                                            <?= $m['tersedia'] ? 'Add To Cart' : 'Habis' ?>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+
+               <div id="panel-pesanan" class="panel-pesanan pos-scroll col-lg-5 col-xl-4 col-xxl-3 color-bg">
+                    <div class="d-flex d-lg-none justify-content-between align-items-center px-3 py-2 border-bottom flex-shrink-0">
+                        <h5 class="fw-bold m-0">Keranjang</h5>
+                        <a href="#tutup" class="btn-close" aria-label="Tutup"></a>
+                    </div>
+                    <div class="panel-body p-3 d-flex flex-column flex-grow-1">
+                        <div class="card color-box rounded-3 flex-grow-1 w-100 d-flex flex-column shadow-sm overflow-hidden">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h2 class="fs-4 fw-bold m-0 text-dark">Detail Pesanan</h2>
+                                <form method="POST" class="m-0">
+                                    <input type="hidden" name="aksi" value="kosongkan">
+                                    <button type="submit" class="btn btn-s text-secondary border-0 p-1" title="Kosongkan Keranjang">
+                                        <i class="fa-regular fa-trash-can fa-lg"></i>
                                     </button>
                                 </form>
                             </div>
-                            <?php endforeach; ?>
-                        </div>
 
-                        <div class="card-footer mt-auto">
-                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                <span class="text-muted">Total Pembayaran</span>
-                                <span class="fw-bold text-dark fs-5">Rp <?= number_format($total, 0, ',', '.') ?></span>
+                            <div class="card-body overflow-y-auto flex-grow-1">
+                                <?php if (empty($items)): ?>
+                                    <p class="text-center text-muted mt-3">Keranjang masih kosong</p>
+                                <?php endif; ?>
+
+                                <?php foreach ($items as $it): ?>
+                                <div class="card p-3 mb-3 border bg-white shadow-sm rounded-3">
+                                    <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                                        <h6 class="fw-bold text-dark mb-0"><?= htmlspecialchars($it['nama']) ?></h6>
+                                        <span class="fw-bold text-dark text-nowrap">Rp <?= number_format($it['subtotal'], 0, ',', '.') ?></span>
+                                    </div>
+
+                                    <form method="POST" class="d-flex justify-content-between align-items-center m-0">
+                                        <input type="hidden" name="id" value="<?= (int)$it['id'] ?>">
+                                        <div class="d-inline-flex align-items-center border rounded-pill px-2 py-1 gap-3 bg-white">
+                                            <button type="submit" name="aksi" value="minus" class="btn btn-sm p-0 border-0 fw-bold text-secondary" style="width: 20px; line-height: 1;">−</button>
+                                            <span class="fw-bold text-dark small" style="min-width: 14px; text-align: center;"><?= $it['qty'] ?></span>
+                                            <button type="submit" name="aksi" value="plus" class="btn btn-sm p-0 border-0 fw-bold text-secondary" style="width: 20px; line-height: 1;">+</button>
+                                        </div>
+                                        <button type="submit" name="aksi" value="hapus" class="btn btn-sm text-secondary p-0 border-0" title="Hapus item">
+                                            <i class="fa-regular fa-trash-can"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                                <?php endforeach; ?>
                             </div>
-                             <button type="button" class="add-to-cart w-100 py-2 fw-bold text-uppercase" data-bs-toggle="modal" data-bs-target="#modalBayar"<?= empty($items) ? 'disabled' : '' ?>>
-                                Proses Pembayaran
-                            </button>
-                        </div>
-                </div>
 
+                            <div class="card-footer mt-auto">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="text-muted">Total Pembayaran</span>
+                                    <span class="fw-bold text-dark fs-5">Rp <?= number_format($total, 0, ',', '.') ?></span>
+                                </div>
+                                <button type="button" class="add-to-cart w-100 py-2 fw-bold text-uppercase" data-bs-toggle="modal" data-bs-target="#modalBayar" <?= empty($items) ? 'disabled' : '' ?>>
+                                    Proses Pembayaran
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sticky-bottom d-lg-none color-bg p-2 border-top" style="z-index: 1020;">
+                <a href="#panel-pesanan" class="btn btn-coffee w-100 d-flex justify-content-between align-items-center fw-bold">
+                    <span><i class="fas fa-cart-shopping me-2"></i>Keranjang (<?= (int)$jumlahitem ?>)</span>
+                    <span>Rp <?= number_format($total, 0, ',', '.') ?></span>
+                </a>
             </div>
         </main>
     </div>
