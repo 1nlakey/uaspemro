@@ -75,6 +75,10 @@
                                     <label for="price" class="form-label">Harga</label>
                                     <input type="number" class="form-control" id="price" name="harga" placeholder="Masukkan harga menu">
                                 </div>
+                                <div class="mb-3">
+                                    <label for="stock" class="form-label">Stok</label>
+                                    <input type="number" class="form-control" id="stock" name="stock" placeholder="Masukkan stok menu">
+                                </div>
                                 <div class="mb-3 form-check">
                                     <input type="checkbox" class="form-check-input" id="availableCheck" name="tersedia">
                                     <label class="form-check-label" for="availableCheck">Tersedia</label>
@@ -138,6 +142,12 @@
                                             value="<?= (int)$editmenu['harga'] ?>">
                                     </div>
 
+                                    <div class="mb-3">
+                                        <label for="editStock" class="form-label">Stok</label>
+                                        <input type="number" class="form-control" id="editStock" name="stock"
+                                            value="<?= (int)$editmenu['stock'] ?>">
+                                    </div>
+
                                     <div class="mb-3 form-check">
                                         <input type="checkbox" class="form-check-input" id="editTersedia" name="tersedia"
                                             <?= $editmenu['tersedia'] ? 'checked' : '' ?>>
@@ -170,6 +180,7 @@
                             <th>Nama Menu</th>
                             <th class="d-none d-md-table-cell">Kategori</th>
                             <th>Harga</th>
+                            <th>Stok</th>
                             <th>Status</th>
                             <th class="d-none d-md-table-cell">Best Seller</th>
                             <th>Aksi</th>
@@ -187,6 +198,7 @@
                                 </td>
                                 <td class="d-none d-md-table-cell"><?= htmlspecialchars($m['kategori']) ?></td>
                                 <td>Rp <?= number_format($m['harga'], 0, ',', '.') ?></td>
+                                <td class="d-none d-md-table-cell"><?= (int)$m['stock'] ?></td>
                                 <td>
                                     <span class="badge <?= ($m['tersedia']) ? 'bg-success' : 'bg-secondary' ?>">
                                         <?= ($m['tersedia']) ? 'Tersedia' : 'Habis' ?>

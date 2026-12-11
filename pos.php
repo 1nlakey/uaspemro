@@ -16,48 +16,18 @@
     if($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aksi'])) {
         $id = (int)($_POST['id'] ?? 0);
 
-        switch($_POST['aksi']) {
-            case 'tambah':
-                if(isset($menuById[$id]) && $menuById[$id]['tersedia']) {
-                    $_SESSION['cart'][$id] = ($_SESSION['cart'][$id] ?? 0) + 1;
-                }
-                break;
-            case 'plus':
-                if(isset($_SESSION['cart'][$id])) $_SESSION['cart'][$id]++;
-                break;
-            case 'minus':
-                if(isset($_SESSION['cart'][$id]) && --$_SESSION['cart'][$id] <= 0) {
-                    unset($_SESSION['cart'][$id]);
-                }
-                break;
-            case 'hapus':
-                unset($_SESSION['cart'][$id]);
-                break;
-            case 'kosongkan':
-                $_SESSION['cart'] = [];
-                break;
-            case 'bayar':
-                $nama = trim($_POST['nama_customer'] ?? '');
-                $meja = (int)($_POST['no_meja'] ?? 0);
+        if($_POST['aksi'] === 'bayar') {
+            $nama = trim($_POST['nama_customer'] ?? '');
+            $meja = (int)($_POST['no_meja'] ?? 0);
 
-                if ($nama === '' || mb_strlen($nama) > 50 || $meja < 1) {
-                    $_SESSION['flash'] = ['danger', 'Nama customer dan nomor meja wajib diisi dengan benar.'];
-                } elseif(empty($_SESSION['cart'])) {
-                    $_SESSION['flash'] = ['danger', 'Keranjang masih kosong.'];
-                } else {
-                    $idOrder = createorder($nama, $meja, $_SESSION['cart']);
-                    if($idOrder) {
-                        $_SESSION['cart'] = [];
-                        $_SESSION['flash'] = ['success', 'Pembayaran berhasil (demo). Pesanan No ' . str_pad($idOrder, 3, '0', STR_PAD_LEFT). ' atas nama ' . $nama . ' masuk ke Incominc Orders.'];
-                    } else {
-                        $_SESSION['flash'] = ['danger', 'Gagal membuat pesanan. Silahkan coba lagi.'];
-                    }
-                }
-                break;
+            $_SESSION['flash'] = prosesbayar($nama, $meja, $_SESSION['cart']);
+            if($_SESSION['flash'][0] === 'success') {
+                $_SESSION['cart'] = [];
+            }
+        } else {
+            aksikeranjang($_POST['aksi'], $id, $menuById);
         }
 
-        $aksikeranjang = ['plus', 'minus', 'hapus', 'kosongkan'];
-        $kembali = in_array($_POST['aksi'], $aksikeranjang, true) ? 'pos.php#panel-pesanan' :  'pos.php';
         header("Location: pos.php");
         exit;
     }
@@ -125,6 +95,7 @@
                                             <?php if($m['best_seller']): ?>
                                                 <span class="badge rounded-pill bg-warning text-dark">Best Seller</span>
                                             <?php endif; ?>
+                                            <span class="badge rounded-pill bg-primary"><?= (int)$m['stock'] ?></span>
                                         </p>
                                         <p class="card-text m-auto fw-bold fs-5"><?= htmlspecialchars($m['nama']) ?></p>
                                         <p class="card-text m-auto fw-bold fs-6">Rp.<?= number_format($m['harga'], 0, ',', '.') ?></p>

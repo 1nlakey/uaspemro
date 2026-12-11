@@ -3,13 +3,13 @@
         $n = $_POST['menu'];
         $k = $_POST['kategori'];
         $h = $_POST['harga'];
-        
-        // Konversi checkbox ke boolean (1 atau 0)
+        $s = $_POST['stok'];
+
         $a = isset($_POST['tersedia']) ? true : false;
         $best = isset($_POST['bestseller']) ? true : false;
         $gambar = uploadgambar($_FILES['gambar'] ?? null);
 
-        addmenu($n, $k, $h, $a, $best, $gambar);
+        addmenu($n, $k, $h, $a, $best, $gambar, $s);
     }
 
     function uploadgambar($file) {
@@ -30,12 +30,12 @@
         return $namaFile;
     }
 
-    function addmenu($nmenu, $nktg, $hrg, $trsd, $bs, $gambar) {
+    function addmenu($nmenu, $nktg, $hrg, $trsd, $bs, $gambar, $stok) {
         include 'database.php';
 
-        $stmt = $conn->prepare("INSERT INTO menu (nama, kategori, harga, tersedia, best_seller, gambar) VALUES (?, ?, ?, ?, ?, ?)");
+        $stmt = $conn->prepare("INSERT INTO menu (nama, kategori, harga, tersedia, best_seller, gambar, stok) VALUES (?, ?, ?, ?, ?, ?, ?)");
         // Gunakan 'i' untuk integer (0 atau 1) pada kolom boolean
-            $stmt->bind_param("ssiiis", $nmenu, $nktg, $hrg, $trsd, $bs, $gambar);
+            $stmt->bind_param("ssiiis", $nmenu, $nktg, $hrg, $trsd, $bs, $gambar, $stok);
 
         if ($stmt->execute()) {
             header("Location: ../menu-management.php");
@@ -77,6 +77,7 @@
 
         $stmtmenu = $conn->prepare("SELECT nama, harga FROM menu WHERE id_menu = ? AND tersedia = 1");
         $stmtitem = $conn->prepare("INSERT INTO order_items (id_order, id_menu, nama_menu, harga, qty) VALUES (?, ?, ?, ?, ?)");
+        $stmtstok = $conn->prepare("UPDATE menu SET stock = stock - ? WHERE id_menu = ?");
 
         $total = 0;
         foreach($cart as $idmenu => $qty) {
@@ -92,6 +93,9 @@
             $stmtitem->bind_param("iisii", $idorder, $idmenu, $menu['nama'], $menu['harga'], $qty);
             $stmtitem->execute();
             $total += $menu['harga'] * $qty;
+
+            $stmtstok->bind_param("ii", $qty, $idmenu);
+            $stmtstok->execute();
         }
 
         $stmttotal = $conn->prepare("UPDATE orders SET total = ? WHERE id_order = ?");
@@ -245,14 +249,15 @@
         $n    = $_POST['menu'];
         $k    = $_POST['kategori'];
         $h    = (int)$_POST['harga'];
+        $s    = (int)$_POST['stock'];
         $a    = isset($_POST['tersedia']) ? 1 : 0;
         $best = isset($_POST['bestseller']) ? 1 : 0;
         $gambar = uploadgambar($_FILES['gambar'] ?? null);
 
-        editmenu($id, $n, $k, $h, $a, $best, $gambar);
+        editmenu($id, $n, $k, $h, $a, $best, $gambar, $s);
     }
 
-    function editmenu($id, $nmenu, $nktg, $hrg, $trsd, $bs, $gambar) {
+    function editmenu($id, $nmenu, $nktg, $hrg, $trsd, $bs, $gambar, $stok) {
         include 'database.php';
 
         if ($gambar !== null) {
@@ -262,11 +267,11 @@
             $lama = $q->get_result()->fetch_assoc()['gambar'] ?? null;
             $q->close();
 
-            $stmt = $conn->prepare("UPDATE menu SET nama = ?, kategori = ?, harga = ?, tersedia = ?, best_seller = ?, gambar = ? WHERE id_menu = ?");
-            $stmt->bind_param("ssiiisi", $nmenu, $nktg, $hrg, $trsd, $bs, $gambar, $id);
+            $stmt = $conn->prepare("UPDATE menu SET nama = ?, kategori = ?, harga = ?, tersedia = ?, best_seller = ?, gambar = ?, stock = ? WHERE id_menu = ?");
+            $stmt->bind_param("ssiiisi", $nmenu, $nktg, $hrg, $trsd, $bs, $gambar, $stok, $id);
         } else {
-            $stmt = $conn->prepare("UPDATE menu SET nama = ?, kategori = ?, harga = ?, tersedia = ?, best_seller = ? WHERE id_menu = ?");
-            $stmt->bind_param("ssiiii", $nmenu, $nktg, $hrg, $trsd, $bs, $id);
+            $stmt = $conn->prepare("UPDATE menu SET nama = ?, kategori = ?, harga = ?, tersedia = ?, best_seller = ?, stock = ? WHERE id_menu = ?");
+            $stmt->bind_param("ssiiiii", $nmenu, $nktg, $hrg, $trsd, $bs, $stok, $id);
         }
 
         if ($stmt->execute()) {
@@ -371,9 +376,66 @@
         $stmt = $conn->prepare("UPDATE orders SET status_order = 'Diproses' WHERE id_order = ? AND status_order = 'Selesai'");
         $stmt->bind_param("i", $id);
         $stmt->execute();
+
         $stmt->close();
         $conn->close();
         header('Location: ../order-history.php');
         exit;
+    }
+
+    function mejaterisi($meja) {
+        include 'database.php';
+
+        $stmt = $conn->prepare("SELECT COUNT(*) AS count FROM orders WHERE no_meja = ?  AND status_order = 'Diproses'");
+        $stmt->bind_param("i", $meja);
+        $stmt->execute();
+        $count = $stmt->get_result()->fetch_assoc()['count'];
+
+        $stmt->close();
+        $conn->close();
+        return $count > 0;
+    }
+
+    function aksikeranjang($aksi, $id, $menuById) {
+        switch($aksi) {
+            case 'tambah':
+                if(isset($menuById[$id]) && $menuById[$id]['tersedia']) {
+                    $_SESSION['cart'][$id] = ($_SESSION['cart'][$id] ?? 0) + 1;
+                }
+                break;
+            case 'plus':
+                if(isset($_SESSION['cart'][$id])) $_SESSION['cart'][$id]++;
+                break;
+            case 'minus':
+                if(isset($_SESSION['cart'][$id]) && --$_SESSION['cart'][$id] <= 0) {
+                    unset($_SESSION['cart'][$id]);
+                }
+                break;
+            case 'hapus':
+                unset($_SESSION['cart'][$id]);
+                break;
+            case 'kosongkan':
+                $_SESSION['cart'] = [];
+                break;
+        }
+    }
+
+    function prosesbayar($nama, $meja, $cart) {
+        if($nama === '' || mb_strlen($nama) > 50 || $meja < 1) {
+            return ['danger', 'Nama customer dan nomor meja wajib diisi dengan benar.'];
+        }
+        if(empty($cart)) {
+            return ['danger', 'Keranjang masih kosong.'];
+        }
+        if(mejaterisi($meja)) {
+            return ['danger', 'Nomor meja sudah digunakan.'];
+        }
+
+        $idOrder = createorder($nama, $meja, $cart);
+        if(!$idOrder) {
+            return ['danger', 'Gagal membuat pesanan. Silahkan coba lagi.'];
+        }
+
+        return ['success', 'Pembayaran berhasil (demo). Pesanan No ' . str_pad($idOrder, 3, '0', STR_PAD_LEFT) . ' atas nama ' . $nama . ' masuk ke Incominc Orders.'];
     }
 ?>
