@@ -28,7 +28,7 @@
             <?php include 'header.php'; ?>
             <div class="p-2 p-md-3">
                 <div class="d-flex justify-content-between align-items-center p-2 p-md-3">
-                    <h4 style="font-weight: bold;">Pesanan</h4>
+                    <h4 style="font-weight: bold;">Riwayat Pesanan</h4>
                 </div>
                 <div class="table-responsive">
                     <table class="table table-borderless table-hover align-middle text-center">
