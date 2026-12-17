@@ -145,7 +145,7 @@
                                     <div class="mb-3">
                                         <label for="editStock" class="form-label">Stok</label>
                                         <input type="number" class="form-control" id="editStock" name="stock"
-                                            value="<?= (int)$editmenu['stock'] ?>">
+                                            value="<?= (int)$editmenu['stok'] ?>">
                                     </div>
 
                                     <div class="mb-3 form-check">
@@ -198,7 +198,7 @@
                                 </td>
                                 <td class="d-none d-md-table-cell"><?= htmlspecialchars($m['kategori']) ?></td>
                                 <td>Rp <?= number_format($m['harga'], 0, ',', '.') ?></td>
-                                <td class="d-none d-md-table-cell"><?= (int)$m['stock'] ?></td>
+                                <td class="d-none d-md-table-cell"><?= (int)$m['stok'] ?></td>
                                 <td>
                                     <span class="badge <?= ($m['tersedia']) ? 'bg-success' : 'bg-secondary' ?>">
                                         <?= ($m['tersedia']) ? 'Tersedia' : 'Habis' ?>

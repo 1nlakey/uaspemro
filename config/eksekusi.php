@@ -75,9 +75,9 @@
         $stmt->execute();
         $idorder = $conn->insert_id;
 
-        $stmtmenu = $conn->prepare("SELECT nama, harga FROM menu WHERE id_menu = ? AND tersedia = 1");
+        $stmtmenu = $conn->prepare("SELECT nama, harga FROM menu WHERE id_menu = ? AND tersedia = 1 AND stok > 0");
         $stmtitem = $conn->prepare("INSERT INTO order_items (id_order, id_menu, nama_menu, harga, qty) VALUES (?, ?, ?, ?, ?)");
-        $stmtstok = $conn->prepare("UPDATE menu SET stock = stock - ? WHERE id_menu = ?");
+        $stmtstok = $conn->prepare("UPDATE menu SET stok = stok - ? WHERE id_menu = ?");
 
         $total = 0;
         foreach($cart as $idmenu => $qty) {
@@ -249,7 +249,7 @@
         $n    = $_POST['menu'];
         $k    = $_POST['kategori'];
         $h    = (int)$_POST['harga'];
-        $s    = (int)$_POST['stock'];
+        $s    = (int)$_POST['stok'];
         $a    = isset($_POST['tersedia']) ? 1 : 0;
         $best = isset($_POST['bestseller']) ? 1 : 0;
         $gambar = uploadgambar($_FILES['gambar'] ?? null);
@@ -267,10 +267,10 @@
             $lama = $q->get_result()->fetch_assoc()['gambar'] ?? null;
             $q->close();
 
-            $stmt = $conn->prepare("UPDATE menu SET nama = ?, kategori = ?, harga = ?, tersedia = ?, best_seller = ?, gambar = ?, stock = ? WHERE id_menu = ?");
+            $stmt = $conn->prepare("UPDATE menu SET nama = ?, kategori = ?, harga = ?, tersedia = ?, best_seller = ?, gambar = ?, stok = ? WHERE id_menu = ?");
             $stmt->bind_param("ssiiisi", $nmenu, $nktg, $hrg, $trsd, $bs, $gambar, $stok, $id);
         } else {
-            $stmt = $conn->prepare("UPDATE menu SET nama = ?, kategori = ?, harga = ?, tersedia = ?, best_seller = ?, stock = ? WHERE id_menu = ?");
+            $stmt = $conn->prepare("UPDATE menu SET nama = ?, kategori = ?, harga = ?, tersedia = ?, best_seller = ?, stok = ? WHERE id_menu = ?");
             $stmt->bind_param("ssiiiii", $nmenu, $nktg, $hrg, $trsd, $bs, $stok, $id);
         }
 
@@ -352,7 +352,7 @@
                 JOIN order_items i ON i.id_order = o.id_order
                 WHERE o.status_order = 'Selesai'
                 GROUP BY o.id_order
-                ORDER BY o.nama_customer ASC";
+                ORDER BY o.total ASC";
         $result = $conn->query($sql);
 
         $orders = [];
@@ -399,7 +399,7 @@
     function aksikeranjang($aksi, $id, $menuById) {
         switch($aksi) {
             case 'tambah':
-                if(isset($menuById[$id]) && $menuById[$id]['tersedia']) {
+                if(isset($menuById[$id]) && $menuById[$id]['tersedia'] && $menuById[$id]['stok'] > 0) {
                     $_SESSION['cart'][$id] = ($_SESSION['cart'][$id] ?? 0) + 1;
                 }
                 break;

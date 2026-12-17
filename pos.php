@@ -95,7 +95,7 @@
                                             <?php if($m['best_seller']): ?>
                                                 <span class="badge rounded-pill bg-warning text-dark">Best Seller</span>
                                             <?php endif; ?>
-                                            <span class="badge rounded-pill bg-primary"><?= (int)$m['stock'] ?></span>
+                                            <span class="badge rounded-pill bg-primary"><?= (int)$m['stok'] ?></span>
                                         </p>
                                         <p class="card-text m-auto fw-bold fs-5"><?= htmlspecialchars($m['nama']) ?></p>
                                         <p class="card-text m-auto fw-bold fs-6">Rp.<?= number_format($m['harga'], 0, ',', '.') ?></p>
@@ -104,7 +104,7 @@
                                         <input type="hidden" name="aksi" value="tambah">
                                         <input type="hidden" name="id" value="<?= (int)$m['id_menu'] ?>">
                                         <button type="submit" class="add-to-cart" <?= $m['tersedia'] ? '' : 'disabled' ?>>
-                                            <?= $m['tersedia'] ? 'Add To Cart' : 'Habis' ?>
+                                            <?= $m['stok'] ? 'Add To Cart' : 'Habis' ?>
                                         </button>
                                     </form>
                                 </div>
